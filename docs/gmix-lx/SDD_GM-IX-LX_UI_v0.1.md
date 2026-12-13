@@ -1,11 +1,11 @@
 # GM-IX-LX 上位机 UI 设计说明书 SDD
 
-> **文档编号**：SDD-LX-001
+> **文档编号**：SDD-LX-001-A（总册 [SDD-LX-001](SDD_GM-IX-LX_v0.9.md) 的 UI 分册）
 > **版本**：v0.1（骨架）
 > **日期**：2026-11-23
-> **状态**：草案（随 ADR-001 评审）
+> **状态**：草案（随 ADR-001 评审）；总册见 [SDD_GM-IX-LX_v0.9.md](SDD_GM-IX-LX_v0.9.md)
 > **对应 ADR**：[ADR-001_WPF与NET10.md](ADR-001_WPF与NET10.md)
-> **适用**：`products/gmix-lx/src/GmixLx.App`
+> **适用**：`products/gmix-lx/src/GmixLx.App`、`products/gmix-lx/src/GmixLx.App.Wpf`
 > **上游依据**：[products/gmix-lx/README.md](../../products/gmix-lx/README.md)、[统一数据契约 v0.7](../contracts/统一数据契约_v0.7.md)、[GM-IX 数据与处理规范 v1.0](../contracts/GM-IX_数据与处理规范_v1.0.md)
 
 ## 1 范围与不变量
@@ -51,7 +51,7 @@
 └──────────────┬──────────────┘
                │
        ┌───────▼────────┐
-       │ 映讯 GM-IX 设备 │
+       │ GM-IX 设备 │
        │ OCS 1×8 / 8×8   │
        └────────────────┘
 ```
@@ -76,7 +76,7 @@
 指标表页：
 
 - 连接卡片：1×8 串口、8×8 串口、采样次数、开始/停止/导出按钮；
-- 判据卡片：空间平均 m、时间平均 n、开始位置(m)、终止位置(m)、阈值余量(dB)；
+- 判据卡片：空间平均 m、采集系数、开始位置(m)、终止位置(m)、电平偏移(dB)；峰阈值 −77.5 dB 与合并 50 行为常量，界面不可调；
 - 表格：64 行 × 11 列，8 行一组交替底色，失败行灰化并显示 `—`。
 
 ### 3.2 距离域曲线页
@@ -85,9 +85,15 @@
 |---|---|
 | 顶部 | ROI IL / ROI RL 两张指标卡 |
 | 中部 | 距离域曲线：ROI 底纹、峰标记、A/B 游标、悬停读数 |
-| 左下 | 采集参数：采集次数、ROI 起点/终点、显示上限（无分组标题；空间平均固定 1 m，不暴露输入） |
+| 左下 | 参数栏分两组：**系统参数**（峰阈值 dB、电平偏移 dB，与指标表共用）+ **显示参数**（空间平均 m、时间平均、ROI起点/终点、显示上限） |
 | 右下 | 峰表：序号、位置(m)、RL(dB)、状态（合并/旁瓣） |
 | 按钮 | 单次采集、连续采集、保存数据 |
+
+距离轴口径：GM-IX 曲线第一个峰（约 1.0895 m）是**设备内部线段**，不是 DUT 反射。曲线页与峰表统一扣除 `config.txt` 的 `internal_reference_peak_m`（默认 1.08946 m），ROI/游标/显示上限均以扣除后的 DUT 坐标输入；调用厂商 `SetAnalysisRoi` 时再加回该距离换成原生坐标。曲线视窗固定从 **0 m** 起，不再显示内部段所在的负向轴（`ViewStartM = 0` 是合法起点，`CurvePlotControl.GetView` 按此处理）；峰表只收录 ≥ 0.05 m 的事件。
+
+峰表过滤口径（`PeakEventFilter`，只影响曲线页事件表，不参与 IL/RL 计算）：相邻峰间距 < 5 mm 合并为一个事件并保留较强者；10 mm 窗口内存在高出 8 dB 的峰即判为旁瓣。
+
+参数初值口径：峰阈值、空间平均、采集系数、ROI 起点/终点、显示上限的开机默认值来自程序目录 `config.txt`（键表见 [SDD §10.1](SDD_GM-IX-LX_v0.9.md)），界面输入优先；电平偏移仍只取参考标定 JSON。
 
 ### 3.3 曲线弹窗
 
@@ -101,10 +107,11 @@
 用户点击「单次采集」
   → DeviceDebugPanel.TryReadRequest（m/n/ROI 校验）
   → YinXun2SingleSession.Open / SetRoi
-  → YinXun2Client.AcquireReady
-  → YinXun2NativeSdk（厂商 DLL）
-  → YinXun2CurvePreparation.ApplyLevelOffset
-  → CurveMetrics.FindPeaks（中位 + 余量）
+  → YinXun2SingleSession.Acquire（阈值 −77.5、合并 50 行）
+       ├─ YinXun2Client.AcquireReady
+       ├─ YinXun2NativeSdk（厂商 DLL）
+       ├─ YinXun2CurvePreparation.ApplyLevelOffset（界面电平偏移，唯一注入点）
+       └─ CurveMetrics.FindPeaks（绝对阈值 −77.5 dB、合并 50 行）
   → YinXun2SingleFrame
   → DeviceDebugPanel.RenderFrame（曲线 + 峰表 + ROI 卡片）
 ```
@@ -116,7 +123,7 @@
 ```text
 用户点击「开始测试」
   → MainForm.TryReadYinXun2（SDK 目录 + 参考标定）
-  → MainForm.TryReadCriteria（A/D/余量）
+  → MainForm.TryReadCriteria（A/D/电平偏移）
   → ROI = calibration.ToYinXunDistance(A/D)
   → Task.Run:
        YinXun2Station.Create
@@ -129,8 +136,8 @@
          ├─ YinXun2CurveSource.TryNextCurve
          │    ├─ AcquireReady
          │    ├─ MaskInternalSection
-         │    └─ ApplyLevelOffset
-         ├─ CurveMetrics.Compute（原生轴）
+         └─ MetricTableRunner 注入电平偏移（唯一入口）
+         ├─ CurveMetrics.Compute（绝对阈值 −77.5、50 行合并、250 行半窗）
          └─ YinXun2MetricsMapper.ToReport（参考系）
   → 每行 BeginInvoke → MainForm.ApplyRow
 ```
@@ -145,7 +152,7 @@
 
 - 加载 `products/gmix-lx/config/yinxun2_reference_calibration.json` → `YinXun2ReferenceCalibration`；
 - 原生轴 → 参考系的换算在 `YinXun2CurveSource.AxisScaleM/AxisOffsetM` 与 `YinXun2MetricsMapper` 完成；
-- 电平显示偏移 `LevelOffsetDb` 在 Orchestration 出口叠加一次，UI 只格式化。
+- 电平显示偏移 `LevelOffsetDb` 在 Orchestration 内叠加一次（调试会话 `Acquire` 或指标表 `MetricTableRunner`），`Core` 与 UI 不叠加。
 
 ### 4.4 尚未接入 UI 的编排能力
 
@@ -209,7 +216,7 @@ WPF 主窗口壳由 `MainWindow` + `Views/DeviceDebugView` + `Views/MetricTableV
 
 距离域曲线页（M-40）由 `Views/DeviceDebugView.xaml` + `ViewModels/DeviceDebugViewModel.cs` 构成，结构与 WinForms `DeviceDebugPanel` 一一对应：
 
-- 左侧可折叠参数面板（不分分组标题，依次为采集次数、ROI 起点/终点、显示上限；折叠后仅留展开按钮）；右侧顶部 ROI IL/RL 卡片、中部 `CurvePlotControl`、底部峰事件表（序号/位置/RL/状态）。峰默认显示，复位视图与显隐峰在曲线右键菜单中。
+- 左侧可折叠参数面板（分系统参数/显示参数两组，显示参数依次为空间平均、采集系数、ROI 起点/终点、显示上限；折叠后仅留展开按钮）；右侧顶部 ROI IL/RL 卡片、中部 `CurvePlotControl`、底部峰事件表（序号/位置/RL/状态）。峰默认显示，复位视图与显隐峰在曲线右键菜单中。
 - ViewModel 只依赖 `GmixLx.Orchestration`（`YinXun2SingleSession`、`YinXun2Station`）与 `GmixLx.Core`（`PeakEventFilter`），不接触 Vendor；视图负责 SDK/标定路径解析（按 exe 目录向上查找仓库根）、`SaveFileDialog` 与错误弹窗。
 - 采集在后台线程执行（`Task.Run`），结果回到 UI 线程渲染；单次与连续互斥，A/B 拖动结束会先停止连续采集再按新 ROI 重采；窗口关闭时释放会话与取消令牌。
 - 峰后处理、事件表过滤（0.05 m 前伪峰不进表）、CSV 列序（`distance_m,reflection_db`）与 WinForms 版一致。
@@ -224,7 +231,7 @@ WPF 主窗口壳由 `MainWindow` + `Views/DeviceDebugView` + `Views/MetricTableV
 2. 指标表 64×11 与 WinForms 版一致；双击可打开曲线。
 3. 曲线支持缩放/平移/A-B 游标/峰标记，16 万点交互满足 ADR 性能指标。
 4. 单次/连续采集、ROI 修改、保存 CSV 正常。
-5. 真机：映讯 GM-IX 单路 + OCS 批次 + 导出全链路通过。
+5. 真机：GM-IX 单路 + OCS 批次 + 导出全链路通过。
 6. App 无 Vendor 引用；构建 0 警告 0 错误；测试 PASS。
 
 ## 10 待决项

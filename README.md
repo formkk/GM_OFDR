@@ -95,4 +95,4 @@ dotnet run --project research/platform/src/OFDR.App
 
 ## 第三方资料
 
-`references/` 下为厂商手册、SDK 头文件与二进制（`ofdr.dll`、`detect.dll`、QT2144 SDK 等），仅作参考，不参与构建与运行，也不随发行包分发。这些资料的版权归各自厂商所有，**不在本仓库根目录 `LICENSE`（Apache-2.0）的授权范围内**；对外发布或接受外部贡献前需单独确认其分发与使用许可。
+`references/` 下为厂商手册、SDK 头文件与二进制（`ofdr.dll`、`detect.dll`、QT2144 SDK 等），仅作参考，不参与构建与运行，也不随发行包分发。**例外**：按现场部署要求，`releases/GM-IX-GE-v1.1` 内含 `YinXun_2` SDK 副本（`releases/` 已在 `.gitignore` 中，不入库，见 [GM-IX-GE 部署说明](products/gmix-ge/README.md#6-发布与部署v11)）。这些资料的版权归各自厂商所有，**不在本仓库根目录 `LICENSE`（Apache-2.0）的授权范围内**；对外发布或接受外部贡献前需单独确认其分发与使用许可。

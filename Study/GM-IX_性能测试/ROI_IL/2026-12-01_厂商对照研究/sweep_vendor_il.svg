@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="440" viewBox="0 0 980 440">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="82" y="24" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="15" font-weight="600" fill="#2b3038">厂商 ROI IL 随 ROI 变化（m=1 vs m=4）</text>
+<line x1="82" y1="46.0" x2="954" y2="46.0" stroke="#e3e6ea" stroke-width="1"/>
+<text x="74" y="50.0" font-family="Consolas, monospace" font-size="11" fill="#8a919b" text-anchor="end">-0.41</text>
+<line x1="82" y1="129.0" x2="954" y2="129.0" stroke="#e3e6ea" stroke-width="1"/>
+<text x="74" y="133.0" font-family="Consolas, monospace" font-size="11" fill="#8a919b" text-anchor="end">-0.45</text>
+<line x1="82" y1="212.0" x2="954" y2="212.0" stroke="#e3e6ea" stroke-width="1"/>
+<text x="74" y="216.0" font-family="Consolas, monospace" font-size="11" fill="#8a919b" text-anchor="end">-0.48</text>
+<line x1="82" y1="295.0" x2="954" y2="295.0" stroke="#e3e6ea" stroke-width="1"/>
+<text x="74" y="299.0" font-family="Consolas, monospace" font-size="11" fill="#8a919b" text-anchor="end">-0.52</text>
+<line x1="82" y1="378.0" x2="954" y2="378.0" stroke="#e3e6ea" stroke-width="1"/>
+<text x="74" y="382.0" font-family="Consolas, monospace" font-size="11" fill="#8a919b" text-anchor="end">-0.56</text>
+<line x1="154.7" y1="46" x2="154.7" y2="378" stroke="#e3e6ea" stroke-width="1"/>
+<text x="154.7" y="396" font-family="Consolas, monospace" font-size="9" fill="#8a919b" text-anchor="middle">4.89~6.39</text>
+<line x1="300.0" y1="46" x2="300.0" y2="378" stroke="#e3e6ea" stroke-width="1"/>
+<text x="300.0" y="396" font-family="Consolas, monospace" font-size="9" fill="#8a919b" text-anchor="middle">4.89~12.39</text>
+<line x1="445.3" y1="46" x2="445.3" y2="378" stroke="#e3e6ea" stroke-width="1"/>
+<text x="445.3" y="396" font-family="Consolas, monospace" font-size="9" fill="#8a919b" text-anchor="middle">6.00~8.00</text>
+<line x1="590.7" y1="46" x2="590.7" y2="378" stroke="#e3e6ea" stroke-width="1"/>
+<text x="590.7" y="396" font-family="Consolas, monospace" font-size="9" fill="#8a919b" text-anchor="middle">6.10~6.40</text>
+<line x1="736.0" y1="46" x2="736.0" y2="378" stroke="#e3e6ea" stroke-width="1"/>
+<text x="736.0" y="396" font-family="Consolas, monospace" font-size="9" fill="#8a919b" text-anchor="middle">8.00~10.00</text>
+<line x1="881.3" y1="46" x2="881.3" y2="378" stroke="#e3e6ea" stroke-width="1"/>
+<text x="881.3" y="396" font-family="Consolas, monospace" font-size="9" fill="#8a919b" text-anchor="middle">10.39~12.39</text>
+<rect x="82" y="46" width="872" height="332" fill="none" stroke="#8a919b"/>
+<polyline fill="none" stroke="#1f6feb" stroke-width="1.6" points="154.67,355.10 300.00,68.90"/>
+<polyline fill="none" stroke="#d97706" stroke-width="1.6" points="154.67,269.78 300.00,162.77"/>
+<line x1="94" y1="60" x2="112" y2="60" stroke="#1f6feb" stroke-width="3"/>
+<text x="118" y="64" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#2b3038">m=1</text>
+<line x1="172" y1="60" x2="190" y2="60" stroke="#d97706" stroke-width="3"/>
+<text x="196" y="64" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#2b3038">m=4</text>
+<text x="518" y="426" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#8a919b" text-anchor="middle">ROI 原生 (m)</text>
+<text transform="translate(18,212) rotate(-90)" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#8a919b" text-anchor="middle">厂商 IL (dB)</text>
+</svg>

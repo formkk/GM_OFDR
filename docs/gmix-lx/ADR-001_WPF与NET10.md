@@ -16,7 +16,7 @@ GM-IX-LX 的迁移起点为 **WinForms + .NET 8**；2026-11-23 已完成 M-12，
 - `Core` / `Vendor` / `Orchestration` 与 UI 基本解耦，`App` 的工程引用只有 `Core + Orchestration`；
 - **分层违规已修复（M-05，2026-11-23）**：此前 `DeviceDebugPanel` 通过 `ProjectReference` 传递性使用了 `GmixLx.Vendor` 的 `YinXun2ProtocolConstants.PitchM`，违反规则 10「App 不得引用 Vendor」。现已改为读取 `YinXun2Station.NativePitchM`，App 移除 `using GmixLx.Vendor`；WPF 重写不得复制该问题。
 - 厂商 `ocs_measurement.dll` 为原生 Windows x64 C ABI，与 .NET 版本无关；
-- 现有唯一 NuGet 依赖为 `System.IO.Ports` 8.0.0（继承自 detection 的 [ADR-001](../detection/ADR-001_System.IO.Ports.md)，用于 OCS 串口，不是昊衡或映讯的 API 要求）。
+- 现有唯一 NuGet 依赖为 `System.IO.Ports` 8.0.0（继承自 detection 的 [ADR-001](../detection/ADR-001_System.IO.Ports.md)，用于 OCS 串口，不是昊衡或GM-IX的 API 要求）。
 
 同时存在两个外部事实：
 
@@ -100,7 +100,7 @@ dotnet run --project src/GmixLx.Tests --no-build
 | WPF 启动 | 启动 `GmixLx.App.Wpf` | 主窗口、两个页签、状态栏正常 |
 | 指标表 | 64 行 × 11 列、组底色、失败样式、双击弹曲线 | 与 WinForms 版一致 |
 | 曲线控件 | 16 万点、缩放/平移/A-B 游标/峰标记 | 满足 §5.4 指标，视觉与交互对等 |
-| 真机冒烟 | 映讯 GM-IX 单路 + OCS 批次 | 采集、指标、导出正常 |
+| 真机冒烟 | GM-IX 单路 + OCS 批次 | 采集、指标、导出正常 |
 | 回退 | 保留 WinForms 版 | 任阶段可回退且不影响数据 |
 
 ## 7 待决项（TBD）

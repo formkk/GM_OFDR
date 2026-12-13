@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="440" viewBox="0 0 980 440">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="82" y="24" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="15" font-weight="600" fill="#2b3038">厂商汇总 ROI IL（20 帧，缺省 ROI）</text>
+<line x1="82" y1="46.0" x2="954" y2="46.0" stroke="#e3e6ea" stroke-width="1"/>
+<text x="74" y="50.0" font-family="Consolas, monospace" font-size="11" fill="#8a919b" text-anchor="end">-0.39</text>
+<line x1="82" y1="129.0" x2="954" y2="129.0" stroke="#e3e6ea" stroke-width="1"/>
+<text x="74" y="133.0" font-family="Consolas, monospace" font-size="11" fill="#8a919b" text-anchor="end">-0.42</text>
+<line x1="82" y1="212.0" x2="954" y2="212.0" stroke="#e3e6ea" stroke-width="1"/>
+<text x="74" y="216.0" font-family="Consolas, monospace" font-size="11" fill="#8a919b" text-anchor="end">-0.46</text>
+<line x1="82" y1="295.0" x2="954" y2="295.0" stroke="#e3e6ea" stroke-width="1"/>
+<text x="74" y="299.0" font-family="Consolas, monospace" font-size="11" fill="#8a919b" text-anchor="end">-0.49</text>
+<line x1="82" y1="378.0" x2="954" y2="378.0" stroke="#e3e6ea" stroke-width="1"/>
+<text x="74" y="382.0" font-family="Consolas, monospace" font-size="11" fill="#8a919b" text-anchor="end">-0.53</text>
+<line x1="82.0" y1="46" x2="82.0" y2="378" stroke="#e3e6ea" stroke-width="1"/>
+<text x="82.0" y="396" font-family="Consolas, monospace" font-size="11" fill="#8a919b" text-anchor="middle">0.00</text>
+<line x1="300.0" y1="46" x2="300.0" y2="378" stroke="#e3e6ea" stroke-width="1"/>
+<text x="300.0" y="396" font-family="Consolas, monospace" font-size="11" fill="#8a919b" text-anchor="middle">4.75</text>
+<line x1="518.0" y1="46" x2="518.0" y2="378" stroke="#e3e6ea" stroke-width="1"/>
+<text x="518.0" y="396" font-family="Consolas, monospace" font-size="11" fill="#8a919b" text-anchor="middle">9.50</text>
+<line x1="736.0" y1="46" x2="736.0" y2="378" stroke="#e3e6ea" stroke-width="1"/>
+<text x="736.0" y="396" font-family="Consolas, monospace" font-size="11" fill="#8a919b" text-anchor="middle">14.25</text>
+<line x1="954.0" y1="46" x2="954.0" y2="378" stroke="#e3e6ea" stroke-width="1"/>
+<text x="954.0" y="396" font-family="Consolas, monospace" font-size="11" fill="#8a919b" text-anchor="middle">19.00</text>
+<rect x="82" y="46" width="872" height="332" fill="none" stroke="#8a919b"/>
+<polyline fill="none" stroke="#1f6feb" stroke-width="1.6" points="82.00,256.26 127.89,229.18 173.79,225.76 219.68,355.10 265.58,239.59 311.47,194.90 357.37,226.78 403.26,223.64 449.16,120.52 495.05,136.50 540.95,72.44 586.84,203.44 632.74,163.24 678.63,252.92 724.53,204.27 770.42,276.41 816.32,165.28 862.21,210.24 908.11,256.89 954.00,109.11"/>
+<polyline fill="none" stroke="#d97706" stroke-width="1.6" points="82.00,249.70 127.89,232.48 173.79,198.31 219.68,230.89 265.58,193.67 311.47,165.97 357.37,104.04 403.26,203.42 449.16,263.70 495.05,168.45 540.95,182.19 586.84,68.90 632.74,141.74 678.63,212.20 724.53,214.58 770.42,150.34 816.32,174.27 862.21,289.96 908.11,197.04 954.00,192.97"/>
+<line x1="94" y1="60" x2="112" y2="60" stroke="#1f6feb" stroke-width="3"/>
+<text x="118" y="64" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#2b3038">m=1</text>
+<line x1="172" y1="60" x2="190" y2="60" stroke="#d97706" stroke-width="3"/>
+<text x="196" y="64" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#2b3038">m=4</text>
+<text x="518" y="426" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#8a919b" text-anchor="middle">帧序号</text>
+<text transform="translate(18,212) rotate(-90)" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#8a919b" text-anchor="middle">IL (dB)</text>
+</svg>

@@ -547,4 +547,4 @@ MVP 必须落实的四件事：
 | 详细峰/事件/段 | `products/gmix/results/gigabit/analysis/g50_peaks.csv`、`g50_events.csv`、`g250_peaks.csv`、`g250_events.csv` |
 | dist_scale / fs 实验 | `products/gmix/results/gigabit/analysis/g50_scale2.json`、`g50_fs25.json` |
 | 原始数据 | `products/gmix/results/gigabit/raw-g50_retry.bin`、`raw-g250.bin`、`raw-g250_50ms.bin` |
-| 千兆测试报告 | `docs/gmix/测试报告_1000M.md` |
+| 千兆测试报告 | `docs/archive/gmix-qt2144/测试报告_1000M.md` |

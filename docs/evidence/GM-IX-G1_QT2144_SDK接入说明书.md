@@ -1,4 +1,4 @@
-# 映讯 QT2144 SDK 接入说明书
+# GM-IX G1（QT2144）SDK 接入说明书
 
 > 分析对象：`references/qt2144-rs/`（采集）、`references/ofdr-0.1.1-release/`（处理）  
 > 版本快照：`qt_acq.dll` 0.1.0、`QT_Board.dll` 2.0.1.0、`sdk_version_meta` 1.0.0.0、`ofdr.dll`（目录名 0.1.1，版本资源为空）、WinPcap 4.1.0.2980  

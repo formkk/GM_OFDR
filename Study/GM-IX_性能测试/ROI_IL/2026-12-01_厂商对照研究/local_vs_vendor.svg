@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="440" viewBox="0 0 980 440">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="82" y="24" font-family="Segoe UI, Microsoft YaHei, sans-serif" font-size="15" font-weight="600" fill="#2b3038">厂商 IL 与 40 点段差（散点）</text>
+<line x1="82" y1="46.0" x2="954" y2="46.0" stroke="#e3e6ea" stroke-width="1"/>
+<text x="74" y="50.0" font-family="Consolas, monospace" font-size="11" fill="#8a919b" text-anchor="end">-0.39</text>
+<line x1="82" y1="129.0" x2="954" y2="129.0" stroke="#e3e6ea" stroke-width="1"/>
+<text x="74" y="133.0" font-family="Consolas, monospace" font-size="11" fill="#8a919b" text-anchor="end">-0.42</text>
+<line x1="82" y1="212.0" x2="954" y2="212.0" stroke="#e3e6ea" stroke-width="1"/>
+<text x="74" y="216.0" font-family="Consolas, monospace" font-size="11" fill="#8a919b" text-anchor="end">-0.46</text>
+<line x1="82" y1="295.0" x2="954" y2="295.0" stroke="#e3e6ea" stroke-width="1"/>
+<text x="74" y="299.0" font-family="Consolas, monospace" font-size="11" fill="#8a919b" text-anchor="end">-0.49</text>
+<line x1="82" y1="378.0" x2="954" y2="378.0" stroke="#e3e6ea" stroke-width="1"/>
+<text x="74" y="382.0" font-family="Consolas, monospace" font-size="11" fill="#8a919b" text-anchor="end">-0.53</text>
+<line x1="82.0" y1="46" x2="82.0" y2="378" stroke="#e3e6ea" stroke-width="1"/>
+<text x="82.0" y="396" font-family="Consolas, monospace" font-size="11" fill="#8a919b" text-anchor="middle">-3.84</text>
+<line x1="300.0" y1="46" x2="300.0" y2="378" stroke="#e3e6ea" stroke-width="1"/>
+<text x="300.0" y="396" font-family="Consolas, monospace" font-size="11" fill="#8a919b" text-anchor="middle">-3.26</text>
+<line x1="518.0" y1="46" x2="518.0" y2="378" stroke="#e3e6ea" stroke-width="1"/>
+<text x="518.0" y="396" font-family="Consolas, monospace" font-size="11" fill="#8a919b" text-anchor="middle">-2.67</text>
+<line x1="736.0" y1="46" x2="736.0" y2="378" stroke="#e3e6ea" stroke-width="1"/>
+<text x="736.0" y="396" font-family="Consolas, monospace" font-size="11" fill="#8a919b" text-anchor="middle">-2.08</text>
+<line x1="954.0" y1="46" x2="954.0" y2="378" stroke="#e3e6ea" stroke-width="1"/>
+<text x="954.0" y="396" font-family="Consolas, monospace" font-size="11" fill="#8a919b" text-anchor="middle">-1.49</text>
+<rect x="82" y="46" width="872" height="332" fill="none" stroke="#8a919b"/>
+<polyline fill="none" stroke="#1f6feb" stroke-width="1.6" points="218.51,256.26 334.78,229.18 194.84,225.76 254.88,355.10 527.80,239.59 636.76,194.90 600.79,226.78 369.74,223.64 443.55,120.52 558.52,136.50 82.00,72.44 284.76,203.44 692.37,163.24 128.69,252.92 954.00,204.27 156.12,276.41 131.26,165.28 169.75,210.24 456.62,256.89 558.89,109.11"/>
+<polyline fill="none" stroke="#d97706" stroke-width="1.6" points="266.72,249.70 278.49,232.48 476.98,198.31 127.69,230.89 509.96,193.67 175.37,165.97 440.32,104.04 479.18,203.42 382.91,263.70 142.76,168.45 363.64,182.19 372.84,68.90 300.12,141.74 162.49,212.20 395.41,214.58 252.89,150.34 343.54,174.27 213.68,289.96 537.20,197.04 315.62,192.97"/>
+<line x1="94" y1="60" x2="112" y2="60" stroke="#1f6feb" stroke-width="3"/>
+<text x="118" y="64" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#2b3038">m=1</text>
+<line x1="172" y1="60" x2="190" y2="60" stroke="#d97706" stroke-width="3"/>
+<text x="196" y="64" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#2b3038">m=4</text>
+<text x="518" y="426" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#8a919b" text-anchor="middle">40 点段差 (dB)</text>
+<text transform="translate(18,212) rotate(-90)" font-family="Microsoft YaHei, sans-serif" font-size="12" fill="#8a919b" text-anchor="middle">厂商 IL (dB)</text>
+</svg>

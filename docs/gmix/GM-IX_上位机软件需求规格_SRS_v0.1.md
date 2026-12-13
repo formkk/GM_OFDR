@@ -1,12 +1,14 @@
 # GM-IX 上位机软件需求规格说明书（SRS）
 
+> **状态：已退役（2026-11-17）。** 本文描述的是 GM-IX G1 设备线（QT2144 采集板 + `qt_acq/ofdr/detect` + 千兆网 `192.168.5.20`），因设备缺陷已被现行GM-IX（UDP + `ocs_measurement.dll`）取代。代码保留但冻结，不再接受功能变更；实测证据已归档至 `docs/archive/gmix-qt2144/`。型号名 GM-IX 专指现行设备。
+
 | 项 | 内容 |
 |---|---|
 | 版本 | v0.1（草案，待评审） |
 | 状态 | 可评审，含 TBD（待确认项） |
 | 范围 | GM-IX 单路 OFDR 整机上位机软件；设备（QT2144 采集板 + 光学链路）作为外部接口 |
 | 实施状态 | .NET 8 工程化完成（`Gmix.sln`：Core/Vendor/Acquirer/Tests，回归 PASS 33/FAIL 0）；采集进程合成模式已跑通并写出 staging + `.ready`；WinForms UI、历史检索未开始；组结构（schema 1.0）未实现 |
-| 编制依据 | `docs/contracts/GM-IX_数据与处理规范_v1.0.md`（唯一数据契约）、`docs/gmix/GM-IX_三级数据处理链路数据报告.md`（g50 实测）、`references/detect_1.0`、`references/ofdr-0.1.1-release`、`references/qt2144-rs`、`references/HRAS9000`（UI 截图与操作指导书）、`HRAS_9000.exe` 解包证据（界面截图与模块清单） |
+| 编制依据 | `docs/contracts/GM-IX_数据与处理规范_v1.0.md`（唯一数据契约）、`docs/archive/gmix-qt2144/GM-IX_三级数据处理链路数据报告.md`（g50 实测）、`references/detect_1.0`、`references/ofdr-0.1.1-release`、`references/qt2144-rs`、`references/HRAS9000`（UI 截图与操作指导书）、`HRAS_9000.exe` 解包证据（界面截图与模块清单） |
 | 配套文档 | ICD v1.0（《GM-IX 数据与处理规范 v1.0》，数据契约）、`GM-IX_上位机软件设计说明书_SDD_v0.1.md`（设计）、待编测试方案 |
 
 > **文档定位**：本文件回答"做什么、为什么、如何验收"，只写需求、外部接口与数据要求，不写实现选型（框架/类名/线程模型）。字段、公式、错误契约以数据规范 v1.0 为准，本文只引用不重复定义。
@@ -50,7 +52,7 @@
 ### 1.4 参考文件
 
 - 数据契约：`docs/contracts/GM-IX_数据与处理规范_v1.0.md`
-- 实测依据：`docs/gmix/GM-IX_三级数据处理链路数据报告.md`（50 MHz / 8 ms g50 数据集）
+- 实测依据：`docs/archive/gmix-qt2144/GM-IX_三级数据处理链路数据报告.md`（50 MHz / 8 ms g50 数据集）
 - 厂商界面：`references/HRAS9000/ui_1.png`、`ui_sample.png`、`ui_jiaozhun.png`；`HRAS_9000.exe` 内 `appScreenshot.png`（App Designer 主界面）
 - 厂商软件安装目录（MATLAB R2023a 编译；源码与配置为 MCC 加密，仅文件名与界面可读）
 - SDK：`references/detect_1.0`、`references/ofdr-0.1.1-release`、`references/qt2144-rs`

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300" font-family="Segoe UI, Microsoft YaHei, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="68" y="26" font-size="15" font-weight="600" fill="#111827">ROI IL 复测：10 dB 衰减器参考（各 8 帧均值）</text>
+<line x1="68" y1="244.0" x2="696" y2="244.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="60" y="248.0" font-size="11" fill="#6b7280" text-anchor="end">0</text>
+<line x1="68" y1="210.3" x2="696" y2="210.3" stroke="#e5e7eb" stroke-width="1"/>
+<text x="60" y="214.3" font-size="11" fill="#6b7280" text-anchor="end">2</text>
+<line x1="68" y1="176.7" x2="696" y2="176.7" stroke="#e5e7eb" stroke-width="1"/>
+<text x="60" y="180.7" font-size="11" fill="#6b7280" text-anchor="end">4</text>
+<line x1="68" y1="143.0" x2="696" y2="143.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="60" y="147.0" font-size="11" fill="#6b7280" text-anchor="end">6</text>
+<line x1="68" y1="109.3" x2="696" y2="109.3" stroke="#e5e7eb" stroke-width="1"/>
+<text x="60" y="113.3" font-size="11" fill="#6b7280" text-anchor="end">8</text>
+<line x1="68" y1="75.7" x2="696" y2="75.7" stroke="#e5e7eb" stroke-width="1"/>
+<text x="60" y="79.7" font-size="11" fill="#6b7280" text-anchor="end">10</text>
+<line x1="68" y1="42.0" x2="696" y2="42.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="60" y="46.0" font-size="11" fill="#6b7280" text-anchor="end">12</text>
+<line x1="68" y1="244.0" x2="696" y2="244.0" stroke="#9ca3af" stroke-width="1"/>
+<text x="14" y="143" font-size="11" fill="#6b7280" transform="rotate(-90 14 143)" text-anchor="middle">IL (dB)</text>
+<line x1="68" y1="75.7" x2="696" y2="75.7" stroke="#6b7280" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="622" y="69.7" font-size="11" fill="#6b7280">10 dB 标称</text>
+<rect x="212" y="155.1" width="88" height="88.9" fill="#d9822b" rx="3"/>
+<text x="256" y="147.1" font-size="13" font-weight="600" fill="#111827" text-anchor="middle">5.28</text>
+<text x="256" y="266" font-size="12" fill="#374151" text-anchor="middle">厂商 SDK</text>
+<rect x="464" y="75.6" width="88" height="168.4" fill="#2e9e5b" rx="3"/>
+<text x="508" y="67.6" font-size="13" font-weight="600" fill="#111827" text-anchor="middle">10.00</text>
+<text x="508" y="266" font-size="12" fill="#374151" text-anchor="middle">段差法 100 点</text>
+</svg>

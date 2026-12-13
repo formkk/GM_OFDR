@@ -66,7 +66,7 @@
 > 目的：在 v0.2 基础上增加测量组、重复采集与平均结果的组织方式，并保持单次测量可兼容。
 > 关系：v1.0 **向后兼容** v0.2/v0.1；旧数据缺少组字段时，按“单次组 N=1”处理。
 > 版本：文档 v1.0；新数据 JSON `schemaVersion = "1.0"`；读取兼容 `"0.2"` / `"0.1"`。
-> 关联：[Schema v0.1](../docs/archive/gmix/上位机数据Schema_v0.1.md)、[上位机数据协议调研与讨论](../docs/gmix/上位机数据协议调研与讨论.md)
+> 关联：[Schema v0.1](../docs/archive/gmix/上位机数据Schema_v0.1.md)、[上位机数据协议调研与讨论](../docs/archive/gmix-qt2144/上位机数据协议调研与讨论.md)
 > 基础字段：device/acquisition/quality/checksums/ofdr/peaks 等本文未重复列出的字段，以 [Schema v0.2 字段表](../docs/archive/gmix/上位机数据Schema_v0.2.md) 为准；本文只定义 v1.0 变更与新增。
 
 ---

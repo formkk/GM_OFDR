@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300" font-family="Segoe UI, Microsoft YaHei, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="68" y="26" font-size="15" font-weight="600" fill="#111827">低衰减光路 ROI IL 对比（各 8 帧均值）</text>
+<line x1="68" y1="244.0" x2="696" y2="244.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="60" y="248.0" font-size="11" fill="#6b7280" text-anchor="end">0.0</text>
+<line x1="68" y1="218.8" x2="696" y2="218.8" stroke="#e5e7eb" stroke-width="1"/>
+<text x="60" y="222.8" font-size="11" fill="#6b7280" text-anchor="end">0.1</text>
+<line x1="68" y1="193.5" x2="696" y2="193.5" stroke="#e5e7eb" stroke-width="1"/>
+<text x="60" y="197.5" font-size="11" fill="#6b7280" text-anchor="end">0.2</text>
+<line x1="68" y1="168.2" x2="696" y2="168.2" stroke="#e5e7eb" stroke-width="1"/>
+<text x="60" y="172.2" font-size="11" fill="#6b7280" text-anchor="end">0.3</text>
+<line x1="68" y1="143.0" x2="696" y2="143.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="60" y="147.0" font-size="11" fill="#6b7280" text-anchor="end">0.4</text>
+<line x1="68" y1="117.8" x2="696" y2="117.8" stroke="#e5e7eb" stroke-width="1"/>
+<text x="60" y="121.8" font-size="11" fill="#6b7280" text-anchor="end">0.5</text>
+<line x1="68" y1="92.5" x2="696" y2="92.5" stroke="#e5e7eb" stroke-width="1"/>
+<text x="60" y="96.5" font-size="11" fill="#6b7280" text-anchor="end">0.6</text>
+<line x1="68" y1="67.2" x2="696" y2="67.2" stroke="#e5e7eb" stroke-width="1"/>
+<text x="60" y="71.2" font-size="11" fill="#6b7280" text-anchor="end">0.7</text>
+<line x1="68" y1="42.0" x2="696" y2="42.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="60" y="46.0" font-size="11" fill="#6b7280" text-anchor="end">0.8</text>
+<line x1="68" y1="244.0" x2="696" y2="244.0" stroke="#9ca3af" stroke-width="1"/>
+<text x="14" y="143" font-size="11" fill="#6b7280" transform="rotate(-90 14 143)" text-anchor="middle">IL (dB)</text>
+<rect x="128.7" y="123.2" width="88" height="120.8" fill="#d9822b" rx="3"/>
+<text x="172.7" y="115.2" font-size="13" font-weight="600" fill="#111827" text-anchor="middle">0.48</text>
+<text x="172.7" y="266" font-size="12" fill="#374151" text-anchor="middle">厂商 SDK m=1</text>
+<rect x="338.0" y="122.2" width="88" height="121.8" fill="#e5a45b" rx="3"/>
+<text x="382.0" y="114.2" font-size="13" font-weight="600" fill="#111827" text-anchor="middle">0.48</text>
+<text x="382.0" y="266" font-size="12" fill="#374151" text-anchor="middle">厂商 SDK m=4</text>
+<rect x="547.3" y="95.8" width="88" height="148.2" fill="#2e9e5b" rx="3"/>
+<text x="591.3" y="87.8" font-size="13" font-weight="600" fill="#111827" text-anchor="middle">0.59</text>
+<text x="591.3" y="266" font-size="12" fill="#374151" text-anchor="middle">段差法 100 点 m=1</text>
+</svg>
