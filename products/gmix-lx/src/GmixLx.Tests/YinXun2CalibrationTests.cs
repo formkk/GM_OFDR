@@ -35,10 +35,90 @@ namespace GmixLx.Tests
         public static void Run(ref int failures)
         {
             RunLoader(ref failures);
+            RunDeviceConfig(ref failures);
+            RunNearEndMask(ref failures);
             RunAxisAndDb(ref failures);
             RunNativePeaks(ref failures);
             RunPipeline(ref failures);
             Console.WriteLine("PASS YinXun_2 参考标定（加载/轴/dB/原生峰）");
+        }
+
+        static void RunNearEndMask(ref int failures)
+        {
+            // 原生 1.00 m 对应 DUT 0 m；0.01 m 步距，共 101 点。
+            double[] distance = new double[101];
+            double[] levels = new double[101];
+            for (int i = 0; i < distance.Length; i++)
+            {
+                distance[i] = 1.00 + i * 0.01;
+                levels[i] = 2.0;
+            }
+            levels[0] = -5.0;   // 内部/接触残余（DUT 0~0.02 m）
+            levels[1] = -3.0;
+            levels[6] = 7.0;    // DUT 0.06 m，在死区之外
+            levels[60] = 12.0;  // DUT 0.60 m，正常峰
+
+            YinXun2CurvePreparation.MaskNearEnd(levels, distance, 1.00, 0.05);
+            Check(ref failures, "近端屏蔽：0~0.05 m 压到中位", levels[0] == 2.0 && levels[1] == 2.0);
+            Check(ref failures, "近端屏蔽：0.05 m 之后不动", levels[6] == 7.0 && levels[60] == 12.0);
+        }
+
+        static void RunDeviceConfig(ref int failures)
+        {
+            string path = Path.Combine(Path.GetTempPath(), "gmix_lx_config_" + Guid.NewGuid().ToString("N") + ".txt");
+            File.WriteAllText(path,
+                "# 注释行忽略\n" +
+                "internal_reference_peak_m = 1.5\n" +
+                "peak_threshold_db = -80\n" +
+                "spatial_average_m = 2\n" +
+                "temporal_average_n = 8\n" +
+                "roi_start_m = 4.10\n" +
+                "roi_end_m = 9.90\n" +
+                "display_max_m = 10.50\n" +
+                "unknown_key = 1\n");
+            try
+            {
+                DeviceConfig loaded = DeviceConfig.Load(path);
+                Check(ref failures, "config.txt：内部参考段", Near(loaded.InternalReferencePeakM, 1.5, 1e-12));
+                Check(ref failures, "config.txt：峰阈值", Near(loaded.PeakThresholdDb, -80, 1e-12));
+                Check(ref failures, "config.txt：空间平均", loaded.SpatialAverageM == 2);
+                Check(ref failures, "config.txt：时间平均", loaded.TemporalAverageN == 8);
+                Check(ref failures, "config.txt：ROI 起点", Near(loaded.RoiStartM, 4.10, 1e-12));
+                Check(ref failures, "config.txt：ROI 终点", Near(loaded.RoiEndM, 9.90, 1e-12));
+                Check(ref failures, "config.txt：显示上限", Near(loaded.DisplayMaxM, 10.50, 1e-12));
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+
+            DeviceConfig missing = DeviceConfig.Load(Path.Combine(Path.GetTempPath(), "gmix_lx_missing_" + Guid.NewGuid().ToString("N") + ".txt"));
+            Check(ref failures, "config.txt：缺文件回落默认", Near(missing.PeakThresholdDb, -77.5, 1e-12)
+                && missing.SpatialAverageM == 1 && missing.TemporalAverageN == 4
+                && Near(missing.RoiStartM, 3.80, 1e-12) && Near(missing.RoiEndM, 11.30, 1e-12)
+                && Near(missing.DisplayMaxM, 12.00, 1e-12));
+
+            string invalid = Path.Combine(Path.GetTempPath(), "gmix_lx_invalid_" + Guid.NewGuid().ToString("N") + ".txt");
+            File.WriteAllText(invalid,
+                "peak_threshold_db = 9999\n" +
+                "spatial_average_m = 0\n" +
+                "temporal_average_n = 101\n" +
+                "roi_start_m = 9.00\n" +
+                "roi_end_m = 5.00\n" +
+                "display_max_m = 0\n");
+            try
+            {
+                DeviceConfig loaded = DeviceConfig.Load(invalid);
+                Check(ref failures, "config.txt：越界回落默认", Near(loaded.PeakThresholdDb, -77.5, 1e-12)
+                    && loaded.SpatialAverageM == 1 && loaded.TemporalAverageN == 4
+                    && Near(loaded.DisplayMaxM, 12.00, 1e-12));
+                Check(ref failures, "config.txt：ROI 倒置整组回落",
+                    Near(loaded.RoiStartM, 3.80, 1e-12) && Near(loaded.RoiEndM, 11.30, 1e-12));
+            }
+            finally
+            {
+                File.Delete(invalid);
+            }
         }
 
         static void RunLoader(ref int failures)
@@ -104,17 +184,17 @@ namespace GmixLx.Tests
             Check(ref failures, "YinXun_2 原生：步距取标定值", native.MetersPerRow == c.YinXunPitchM);
             Check(ref failures, "YinXun_2 原生：A/D 已换到原生轴",
                 Math.Abs(native.MarkAM - c.ToYinXunDistance(4.44)) < 1e-12);
-            Check(ref failures, "YinXun_2 原生：阈值余量按 dB 斜率折算",
-                Math.Abs(native.NoiseFloorMarginDb - 30.0 * c.DbAlpha) < 1e-9,
-                native.NoiseFloorMarginDb.ToString("F4", CultureInfo.InvariantCulture));
+            Check(ref failures, "YinXun_2 原生：阈值固定 −77.5 dB",
+                Math.Abs(native.PeakThresholdDb + 77.5) < 1e-12,
+                native.PeakThresholdDb.ToString("F4", CultureInfo.InvariantCulture));
             CurveMetricsConfig deviceDefault = YinXun2PathMeasurer.DefaultNativeMetrics(c);
-            Check(ref failures, "YinXun_2 默认余量 22 dB → 原生 21.97",
-                Math.Abs(deviceDefault.NoiseFloorMarginDb - 22.0 * c.DbAlpha) < 1e-9,
-                deviceDefault.NoiseFloorMarginDb.ToString("F4", CultureInfo.InvariantCulture));
+            Check(ref failures, "YinXun_2：合并间隔固定 50 行",
+                deviceDefault.PeakMergeGapRows == 50 && native.PeakMergeGapRows == 50);
+            Check(ref failures, "YinXun_2：局部平均半窗固定 250 行",
+                deviceDefault.AvgHalfWindowRows == 250 && native.AvgHalfWindowRows == 250);
 
-            int mergeGap = native.RowsOfMeters(native.PeakMergeGapM);
-            var peaks = CurveMetrics.FindPeaks(levels,
-                CurveMetrics.NoiseFloorMedian(levels) + native.NoiseFloorMarginDb, mergeGap);
+            int mergeGap = native.PeakMergeGapRows;
+            var peaks = CurveMetrics.FindPeaks(levels, native.PeakThresholdDb, mergeGap);
             Check(ref failures, "YinXun_2 原生：8 峰", peaks.Count == 8);
             if (peaks.Count == 8)
             {

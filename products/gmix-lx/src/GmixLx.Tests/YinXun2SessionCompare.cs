@@ -67,7 +67,7 @@ namespace GmixLx.Tests
 
             YinXun2ReferenceCalibration calibration = YinXun2ReferenceCalibration.Load(calibrationPath);
             CurveMetricsConfig native = YinXun2PathMeasurer.DefaultNativeMetrics(calibration);
-            int mergeGap = native.RowsOfMeters(native.PeakMergeGapM);
+            int mergeGap = native.PeakMergeGapRows;
             double[] axis = BuildAxis(calibration);
 
             List<string> roundsA = CompleteRounds(dirA, framesPerPath);
@@ -171,7 +171,7 @@ namespace GmixLx.Tests
                             st.NoiseCount++;
 
                             List<CurvePeak> peaks = CurveMetrics.FindPeaks(
-                                levels, noise + native.NoiseFloorMarginDb, mergeGap);
+                                levels, native.PeakThresholdDb, mergeGap);
                             if (peaks.Count == 8)
                             {
                                 st.Frames8++;

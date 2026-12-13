@@ -68,7 +68,7 @@ namespace GmixLx.App
         // 判据参数：默认值 = 当前实测固化值（A/D 以米输入，按系数换算成行）
         readonly TextBox _markA = Input("4.440", 66);
         readonly TextBox _markD = Input("10.601", 66);
-        readonly TextBox _margin = Input("22", 48);
+        readonly TextBox _margin = Input("0", 48);
 
         readonly Button _start = PrimaryButton("开始测试", 96);
         readonly Button _stop = SecondaryButton("停止", 72);
@@ -189,14 +189,14 @@ namespace GmixLx.App
             _spatialLabel = FieldLabel("空间平均 m");
             row.Controls.Add(_spatialLabel);
             row.Controls.Add(_spatialM);
-            _temporalLabel = FieldLabel("时间平均 n", 12);
+            _temporalLabel = FieldLabel("采集系数", 12);
             row.Controls.Add(_temporalLabel);
             row.Controls.Add(_temporalN);
             row.Controls.Add(FieldLabel("开始位置(m)", 12));
             row.Controls.Add(_markA);
             row.Controls.Add(FieldLabel("终止位置(m)", 12));
             row.Controls.Add(_markD);
-            row.Controls.Add(FieldLabel("阈值余量(dB)", 12));
+            row.Controls.Add(FieldLabel("电平偏移(dB)", 12));
             row.Controls.Add(_margin);
             return Card(row, 52);
         }
@@ -352,7 +352,7 @@ namespace GmixLx.App
             {
                 "测试\n组别", "IN\n端口", "OUT\n端口",
                 "IL-IN\ndB", "IL-DUT\ndB", "IL-OUT\ndB",
-                "RL-IN\ndB_rel", "RL-DUT\ndB_rel", "RL-OUT\ndB_rel",
+                "RL-IN\ndBm", "RL-DUT\ndBm", "RL-OUT\ndBm",
                 "DUT\n光程(m)", "链路\n长度(m)"
             };
             float[] weights = { 62, 52, 52, 78, 78, 78, 88, 88, 88, 82, 82 };
@@ -446,7 +446,7 @@ namespace GmixLx.App
                         roiStartM, roiEndM, ReadyTimeoutMs))
                     {
                         RunTable(station.Runner, samples, metrics.MarkAM, metrics.MarkDM,
-                            "映讯 GM-IX：RL 为设备内部参考");
+                            "RL 为设备内部参考");
                     }
                 }
                 catch (OperationCanceledException)
@@ -577,7 +577,7 @@ namespace GmixLx.App
             config = YinXun2PathMeasurer.DefaultReferenceMetrics();
             error = null;
 
-            double markA, markD, margin;
+            double markA, markD, offset;
             if (!TryParse(_markA.Text, out markA) || markA <= 0)
             {
                 error = "开始位置须为正数（米）";
@@ -588,15 +588,15 @@ namespace GmixLx.App
                 error = "终止位置须大于开始位置（米）";
                 return false;
             }
-            if (!TryParse(_margin.Text, out margin) || margin < 0 || margin > 60)
+            if (!TryParse(_margin.Text, out offset) || offset < -200 || offset > 200)
             {
-                error = "阈值余量须在 0~60 dB";
+                error = "电平偏移须在 -200~200 dB";
                 return false;
             }
 
             config.MarkAM = markA;
             config.MarkDM = markD;
-            config.NoiseFloorMarginDb = margin;
+            config.LevelOffsetDb = offset;
             return true;
         }
 

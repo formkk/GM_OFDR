@@ -40,6 +40,19 @@ namespace Detection.Core
         }
     }
 
+    /// <summary>OFDR 平台标识的持久化字面量（SRS §6.2）。用于区分同名 GM-IX 的两代设备。</summary>
+    public static class OfdrPlatformNames
+    {
+        /// <summary>GM-IX G1（QT2144 采集板 + qt_acq/ofdr/detect，已退役）。</summary>
+        public const string Qt2144 = "QT2144";
+
+        /// <summary>现行映讯 GM-IX（UDP + ocs_measurement.dll）。</summary>
+        public const string YinXun2 = "YinXun2";
+
+        /// <summary>昊衡 LGA50-D。</summary>
+        public const string Lga50 = "LGA50";
+    }
+
     /// <summary>路径状态的持久化字面量（SRS §6.2；运行中额外允许 `Pending`）。</summary>
     public static class PathStateNames
     {

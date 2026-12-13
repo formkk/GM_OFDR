@@ -11,21 +11,12 @@ namespace GmixLx.Orchestration
     public static class YinXun2PathMeasurer
     {
         /// <summary>
-        /// 映讯_2 的默认阈值余量（参考系 dB）。
-        /// 2026-11-16 真机实测：25 dB 时 IN1→OUT2/4/7 只有 7 峰，22 dB 时 8/8 有效且无伪峰（两次复测一致）。
-        /// LGA50 的 30 dB 是它自己的噪声底标定，不能直接套用。
-        /// </summary>
-        public const double DefaultReferenceMarginDb = 22.0;
-
-        /// <summary>
         /// 映讯_2 的原生轴判据：网格步距换原生步距，A/D 经轴传递换到原生轴；
-        /// 峰合并间距与平均半窗是物理长度，与设备无关，保持参考系数值。
+        /// 峰合并间距与平均半窗按 demo 固定行数，与设备无关。
         /// </summary>
         public static CurveMetricsConfig DefaultNativeMetrics(YinXun2ReferenceCalibration calibration)
         {
-            CurveMetricsConfig reference = DefaultReferenceMetrics();
-            reference.NoiseFloorMarginDb = DefaultReferenceMarginDb;
-            return ToNativeConfig(reference, calibration);
+            return ToNativeConfig(DefaultReferenceMetrics(), calibration);
         }
 
         /// <summary>
@@ -37,8 +28,7 @@ namespace GmixLx.Orchestration
             {
                 MetersPerRow = 0.000185,
                 MarkAM = 4.44,
-                MarkDM = 10.6005,
-                NoiseFloorMarginDb = 30.0
+                MarkDM = 10.6005
             };
         }
 
@@ -54,9 +44,6 @@ namespace GmixLx.Orchestration
             config.MetersPerRow = calibration.YinXunPitchM;
             config.MarkAM = calibration.ToYinXunDistance(reference.MarkAM);
             config.MarkDM = calibration.ToYinXunDistance(reference.MarkDM);
-            // 阈值余量是 dB 对比度：参考系 M → 原生 α×M（截距在对比度中抵消）。
-            // 例：LGA50 的 30 dB 在 α=0.9985 下对应原生 29.96 dB；旧的 28.24 dB 是 α=0.9414 时的折算值。
-            config.NoiseFloorMarginDb = reference.NoiseFloorMarginDb * calibration.DbAlpha;
             return config;
         }
 
@@ -74,7 +61,7 @@ namespace GmixLx.Orchestration
 
             var levels = (double[])measurement.LevelsDb.Clone();
             YinXun2CurvePreparation.MaskInternalSection(levels, measurement.DistanceM, calibration);
-            YinXun2CurvePreparation.ApplyLevelOffset(levels, calibration.LevelOffsetDb);
+            YinXun2CurvePreparation.ApplyLevelOffset(levels, referenceConfig.LevelOffsetDb);
 
             CurveMetricsConfig native = ToNativeConfig(referenceConfig, calibration);
             PathMetrics metrics = CurveMetrics.Compute(levels, inChannel, outChannel, native);

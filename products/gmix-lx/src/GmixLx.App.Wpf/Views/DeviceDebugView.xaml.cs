@@ -19,12 +19,13 @@ namespace GmixLx.App.Wpf.Views
         bool _viewInitialized;
         bool _cursorsInitialized;
         bool _closedHooked;
+        bool _lockYOnNextFrame;
         double _displayMaxM;
 
         public DeviceDebugView()
         {
             InitializeComponent();
-            _viewModel = new DeviceDebugViewModel(AppPaths.SdkDirectory, AppPaths.CalibrationPath);
+            _viewModel = new DeviceDebugViewModel(AppPaths.SdkDirectory);
             DataContext = _viewModel;
 
             _viewModel.FrameReady += OnFrameReady;
@@ -40,7 +41,6 @@ namespace GmixLx.App.Wpf.Views
             bool collapsed = ParamsToggle.IsChecked == true;
             ParamsColumn.Width = new GridLength(collapsed ? 26 : 140);
             ParamsPanel.Padding = collapsed ? new Thickness(1, 6, 1, 8) : new Thickness(8, 6, 8, 8);
-            ParamsTitle.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
             ParamsContent.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
             ParamsButtons.Visibility = collapsed ? Visibility.Collapsed : Visibility.Visible;
             ParamsToggle.HorizontalAlignment = collapsed ? HorizontalAlignment.Center : HorizontalAlignment.Right;
@@ -66,7 +66,7 @@ namespace GmixLx.App.Wpf.Views
         {
             Plot.Values = frame.LevelsDb;
             Plot.XScale = frame.PitchM;
-            Plot.XOffset = 0.0;
+            Plot.XOffset = frame.AxisStartM;
             Plot.Peaks = frame.Peaks;
             Plot.PeakThresholdDb = frame.ThresholdDb;
             // 参考线默认落在阈值上；用户拖动后不再被后续帧覆盖。
@@ -74,10 +74,14 @@ namespace GmixLx.App.Wpf.Views
             {
                 Plot.ReferenceLevelDb = frame.ThresholdDb;
             }
-            Plot.RoiStartM = frame.RoiStartM;
-            Plot.RoiEndM = frame.RoiEndM;
+            // 曲线与 ROI 统一用扣除内部参考段后的 DUT 坐标。
+            double internalRefM = _viewModel.InternalReferencePeakM;
+            Plot.RoiStartM = frame.RoiStartM - internalRefM;
+            Plot.RoiEndM = frame.RoiEndM - internalRefM;
 
-            double dataEndM = frame.LevelsDb.Length > 1 ? (frame.LevelsDb.Length - 1) * frame.PitchM : 0.0;
+            double dataEndM = frame.LevelsDb.Length > 1
+                ? frame.AxisStartM + (frame.LevelsDb.Length - 1) * frame.PitchM
+                : frame.AxisStartM;
             bool displayChanged = Math.Abs(displayMaxM - _displayMaxM) > 1e-9;
             _displayMaxM = displayMaxM;
             Plot.ResetWidthM = displayMaxM;
@@ -89,9 +93,16 @@ namespace GmixLx.App.Wpf.Views
             }
             if (!_cursorsInitialized)
             {
-                Plot.CursorAM = frame.RoiStartM;
-                Plot.CursorBM = frame.RoiEndM;
+                Plot.CursorAM = frame.RoiStartM - internalRefM;
+                Plot.CursorBM = frame.RoiEndM - internalRefM;
                 _cursorsInitialized = true;
+            }
+
+            // 连续采集：第一帧按数据自动定 Y 范围，随后锁定，避免画面每帧上下跳。
+            if (_lockYOnNextFrame)
+            {
+                Plot.LockLevelRange();
+                _lockYOnNextFrame = false;
             }
         }
 
@@ -109,6 +120,18 @@ namespace GmixLx.App.Wpf.Views
             else if (e.PropertyName == "DisplayMaxText")
             {
                 ApplyDisplayMaxToView();
+            }
+            else if (e.PropertyName == "IsContinuous")
+            {
+                if (_viewModel.IsContinuous)
+                {
+                    _lockYOnNextFrame = true;
+                }
+                else
+                {
+                    _lockYOnNextFrame = false;
+                    Plot.AutoScaleY = true;
+                }
             }
         }
 

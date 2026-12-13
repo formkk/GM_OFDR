@@ -1,0 +1,265 @@
+<UserControl x:Class="GmixLx.App.Ocs.Views.DeviceDebugView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vis="clr-namespace:GmixLx.App.Ocs.Visualization"
+             Background="{StaticResource PageBackgroundBrush}"
+             HorizontalContentAlignment="Stretch"
+             VerticalContentAlignment="Stretch">
+    <UserControl.Resources>
+        <Style x:Key="FieldLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource MutedTextStyle}">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Margin" Value="0,0,0,1" />
+        </Style>
+
+        <Style x:Key="ParamInputStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="{StaticResource InputBackgroundBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+            <Setter Property="CaretBrush" Value="{StaticResource TextPrimaryBrush}" />
+            <Setter Property="SelectionBrush" Value="{StaticResource AccentBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontFamily" Value="{StaticResource MonoFontFamily}" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="TextAlignment" Value="Right" />
+            <Setter Property="Padding" Value="3,1" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Margin" Value="0,1,0,4" />
+        </Style>
+
+        <Style x:Key="ParamGroupHeaderStyle" TargetType="TextBlock" BasedOn="{StaticResource MutedTextStyle}">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,2,0,4" />
+        </Style>
+
+        <Style x:Key="PeakHeaderStyle" TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="{StaticResource HeaderBackgroundBrush}" />
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+            <Setter Property="FontFamily" Value="{StaticResource UiFontFamily}" />
+            <Setter Property="FontSize" Value="{StaticResource FontSizeSmall}" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Padding" Value="4,2" />
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+        </Style>
+
+        <Style x:Key="PeakRightHeaderStyle" TargetType="DataGridColumnHeader"
+               BasedOn="{StaticResource PeakHeaderStyle}">
+            <Setter Property="HorizontalContentAlignment" Value="Right" />
+            <Setter Property="Padding" Value="4,2" />
+        </Style>
+
+        <Style x:Key="PeakCellStyle" TargetType="DataGridCell">
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="4,0" />
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridCell">
+                        <Border Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{StaticResource GroupTintBrush}" />
+                    <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="RightAlignedCellStyle" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+            <Setter Property="FontFamily" Value="{StaticResource MonoFontFamily}" />
+            <Setter Property="FontSize" Value="{StaticResource FontSizeMono}" />
+        </Style>
+
+        <Style x:Key="CenteredCellStyle" TargetType="TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="FontFamily" Value="{StaticResource MonoFontFamily}" />
+            <Setter Property="FontSize" Value="{StaticResource FontSizeMono}" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="{StaticResource PagePadding}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="ParamsColumn" Width="140" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- 左侧可折叠参数面板 -->
+        <Border x:Name="ParamsPanel" Grid.Column="0" Style="{StaticResource CardStyle}"
+                Margin="0,0,8,0" Padding="8,6,8,8">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0">
+                    <ToggleButton x:Name="ParamsToggle" Content="◀" Width="24" Height="22"
+                                  HorizontalAlignment="Right" VerticalAlignment="Center"
+                                  Style="{StaticResource ToolToggleButtonStyle}" Padding="0"
+                                  Click="OnParamsToggle" />
+                </Grid>
+
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,4,0,0">
+                    <StackPanel x:Name="ParamsContent">
+                        <!-- 系统参数：偏暗底纹 + 描边，示意这些值应与指标表保持一致、不要随手上调 -->
+                        <Border Background="{StaticResource PageBackgroundBrush}"
+                                BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                CornerRadius="3" Padding="6,4,6,6" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="系统参数" Style="{StaticResource ParamGroupHeaderStyle}" />
+                                <TextBlock Text="峰阈值 (dB)" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource ParamInputStyle}"
+                                         Text="{Binding Settings.PeakThresholdText, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Text="电平偏移 (dB)" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource ParamInputStyle}"
+                                         Text="{Binding Settings.LevelOffsetText, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 显示参数：常规底纹，与系统参数在视觉上分层 -->
+                        <Border CornerRadius="3" Padding="6,2,6,6">
+                            <StackPanel>
+                                <TextBlock Text="显示参数" Style="{StaticResource ParamGroupHeaderStyle}" />
+                                <TextBlock Text="空间平均 m" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource ParamInputStyle}"
+                                         Text="{Binding SpatialAverageText, UpdateSourceTrigger=PropertyChanged}" />
+
+                                <TextBlock Text="时间平均" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource ParamInputStyle}"
+                                         Text="{Binding TemporalAverageText, UpdateSourceTrigger=PropertyChanged}" />
+
+                                <TextBlock Text="ROI起点 (m)" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource ParamInputStyle}"
+                                         Text="{Binding RoiStartText, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Text="ROI终点 (m)" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource ParamInputStyle}"
+                                         Text="{Binding RoiEndText, UpdateSourceTrigger=PropertyChanged}" />
+
+                                <TextBlock Text="显示上限 (m)" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource ParamInputStyle}"
+                                         Text="{Binding DisplayMaxText, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <StackPanel x:Name="ParamsButtons" Grid.Row="2" Margin="0,4,0,0">
+                    <Button Height="28" Margin="0,0,0,9" Padding="8,2" FontSize="13"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            IsEnabled="{Binding CanRunOnce}"
+                            Click="OnSingleClick">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="▶" FontFamily="Segoe UI Symbol" FontSize="9"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="单次采集" Margin="5,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Height="28" Margin="0,0,0,9" Padding="8,2" FontSize="13"
+                            Style="{StaticResource ContinuousButtonStyle}"
+                            Click="OnContinuousClick">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding ContinuousButtonGlyph}" FontFamily="Segoe UI Symbol" FontSize="9"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding ContinuousButtonText}" Margin="5,0,0,0"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Height="28" Padding="8,2" FontSize="13"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Click="OnSaveClick">
+                        <StackPanel Orientation="Horizontal">
+                            <Viewbox Width="11" Height="11" VerticalAlignment="Center">
+                                <Path StrokeThickness="1"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      Data="M1,1 H9 L11,3 V11 H1 Z M3,1 V4 H8 V1 M3,7 H9 V11 H3 Z" />
+                            </Viewbox>
+                            <TextBlock Text="保存数据" Margin="5,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 右侧：卡片 / 图表工具条 / 曲线 / 峰表 -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="76" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="160" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Margin="0,0,0,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Style="{StaticResource CardStyle}" Margin="0,0,8,0">
+                    <StackPanel VerticalAlignment="Center" Margin="14,0,0,0">
+                        <TextBlock Text="ROI IL" Style="{StaticResource MutedTextStyle}" />
+                        <TextBlock Text="{Binding IlText}" FontSize="20" FontWeight="Bold" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource CardStyle}">
+                    <StackPanel VerticalAlignment="Center" Margin="14,0,0,0">
+                        <TextBlock Text="ROI RL" Style="{StaticResource MutedTextStyle}" />
+                        <TextBlock Text="{Binding RlText}" FontSize="20" FontWeight="Bold" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Border Grid.Row="1" Style="{StaticResource CardStyle}" Padding="10,8,10,6">
+                <vis:CurvePlotControl x:Name="Plot" />
+            </Border>
+
+            <Border Grid.Row="2" Style="{StaticResource CardStyle}" Margin="0,8,0,0" Padding="10,8,10,8">
+                <DataGrid x:Name="PeakGrid"
+                          ItemsSource="{Binding PeakRows}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          CanUserDeleteRows="False"
+                          CanUserResizeRows="False"
+                          CanUserReorderColumns="False"
+                          CanUserSortColumns="False"
+                          HeadersVisibility="Column"
+                          SelectionMode="Single"
+                          SelectionUnit="FullRow"
+                          GridLinesVisibility="Horizontal"
+                          HorizontalGridLinesBrush="{StaticResource GridLineBrush}"
+                          Background="{StaticResource CardBackgroundBrush}"
+                          RowBackground="{StaticResource CardBackgroundBrush}"
+                          BorderThickness="0"
+                          RowHeight="{StaticResource TableRowHeight}"
+                          ColumnHeaderHeight="34"
+                          ColumnHeaderStyle="{StaticResource PeakHeaderStyle}"
+                          CellStyle="{StaticResource PeakCellStyle}"
+                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="序号" Binding="{Binding Number}" Width="14*"
+                                            ElementStyle="{StaticResource CenteredCellStyle}" />
+                        <DataGridTextColumn Header="位置 (m)" Binding="{Binding Position}" Width="38*"
+                                            HeaderStyle="{StaticResource PeakRightHeaderStyle}"
+                                            ElementStyle="{StaticResource RightAlignedCellStyle}" />
+                        <DataGridTextColumn Header="RL (dB)" Binding="{Binding Level}" Width="32*"
+                                            HeaderStyle="{StaticResource PeakRightHeaderStyle}"
+                                            ElementStyle="{StaticResource RightAlignedCellStyle}" />
+                        <DataGridTextColumn Header="状态" Binding="{Binding Status}" Width="16*"
+                                            ElementStyle="{StaticResource CenteredCellStyle}" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

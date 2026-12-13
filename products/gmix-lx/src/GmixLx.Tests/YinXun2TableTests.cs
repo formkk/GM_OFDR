@@ -61,8 +61,8 @@ namespace GmixLx.Tests
                     row.InChannel == 2 && row.OutChannel == 1);
                 Check(ref failures, "YinXun_2 指标表：曲线 160000 点（原生轴）",
                     row.LevelsDb != null && row.LevelsDb.Length == 160000);
-                Check(ref failures, "YinXun_2 指标表：电平叠加 GUI 偏移 −90.0 dB",
-                    Math.Abs(CurveMetrics.NoiseFloorMedian(row.LevelsDb) - (-200.0)) < 0.6,
+                Check(ref failures, "YinXun_2 指标表：电平偏移默认 0（不改变原始电平）",
+                    Math.Abs(CurveMetrics.NoiseFloorMedian(row.LevelsDb) - (-110.0)) < 0.6,
                     CurveMetrics.NoiseFloorMedian(row.LevelsDb).ToString("F2", CultureInfo.InvariantCulture));
                 Check(ref failures, "YinXun_2 指标表：链路长度取 P8",
                     Math.Abs(row.LinkLengthM - 11.1414) < 0.02,
@@ -72,8 +72,8 @@ namespace GmixLx.Tests
                     row.DutPathM.ToString("F4", CultureInfo.InvariantCulture));
                 Check(ref failures, "YinXun_2 指标表：行距取原生步距",
                     Math.Abs(row.MetersPerRow - calibration.YinXunPitchM) < 1e-12);
-                Check(ref failures, "YinXun_2 指标表：峰合并间距按原生行",
-                    row.PeakMergeGapRows == native.RowsOfMeters(native.PeakMergeGapM));
+                Check(ref failures, "YinXun_2 指标表：峰合并间距按原生行（50）",
+                    row.PeakMergeGapRows == native.PeakMergeGapRows);
 
                 // 曲线显示轴：从设备连出口起算，与参考系同一刻度
                 Check(ref failures, "YinXun_2 曲线轴：步距 = 原生步距 / AxisA",

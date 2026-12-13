@@ -97,6 +97,9 @@ namespace Detection.Orchestration
             if (request == null) throw new ArgumentNullException(nameof(request));
             if (string.IsNullOrEmpty(request.batchId)) throw new ArgumentException("batchId 为空", nameof(request));
             if (request.plan == null) throw new ArgumentException("路径计划为空", nameof(request));
+            if (request.deviceInfo == null || string.IsNullOrEmpty(request.deviceInfo.ofdrPlatform))
+                throw new ArgumentException(
+                    "deviceInfo.ofdrPlatform 未设置（QT2144 / YinXun2 / LGA50）", nameof(request));
 
             List<string> planErrors = request.plan.Validate(request.retryOf == null);
             if (planErrors.Count > 0)
@@ -166,8 +169,8 @@ namespace Detection.Orchestration
             try
             {
                 SetState(BatchState.SelfCheck);
-                if (_config.settleMs <= 0)
-                    throw new InvalidOperationException("settleMs 未配置：光路稳定时间未实测（TBD-O03），必须现场填写，禁止使用默认值");
+                if (_config.settleMs < 0 || _config.settleMs > 500)
+                    throw new InvalidOperationException("settleMs 超出配置范围 0~500 ms（SDD §8.1）");
 
                 SetState(BatchState.Running);
 

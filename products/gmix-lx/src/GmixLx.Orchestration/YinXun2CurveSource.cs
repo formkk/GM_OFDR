@@ -58,10 +58,10 @@ namespace GmixLx.Orchestration
                     return null;
                 }
 
-                // 复制一份再处理：厂商帧可能被复用，且屏蔽/偏移要就地写
+                // 复制一份再处理：厂商帧可能被复用，且屏蔽要就地写。
+                // 电平偏移不在这里加，统一由 MetricTableRunner 注入一次。
                 var levels = (double[])frame.LevelsDb.Clone();
                 YinXun2CurvePreparation.MaskInternalSection(levels, frame.DistanceM, _calibration);
-                YinXun2CurvePreparation.ApplyLevelOffset(levels, _calibration.LevelOffsetDb);
                 return levels;
             }
             catch (YinXun2Exception ex)

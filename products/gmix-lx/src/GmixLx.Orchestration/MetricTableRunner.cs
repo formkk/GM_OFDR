@@ -60,6 +60,12 @@ namespace GmixLx.Orchestration
         /// <summary>采集时实际使用的峰合并间距（行），保证曲线窗口的峰标记与指标表同口径。</summary>
         public int PeakMergeGapRows = 50;
 
+        /// <summary>采集时实际使用的局部平均半窗（行），与 demo 一致为 250。</summary>
+        public int AvgHalfWindowRows = 250;
+
+        /// <summary>采集时实际使用的电平偏移（dB），即 dB_rel→dBm 的绝对功率参考。</summary>
+        public double LevelOffsetDb;
+
         /// <summary>曲线窗口的缺省视窗（参考系，米）；EndM ≤ StartM 时按全览。</summary>
         public double ViewStartM;
 
@@ -244,18 +250,24 @@ namespace GmixLx.Orchestration
                 cancel.ThrowIfCancellationRequested();
 
                 string failure;
-                double[] levels = _source.TryNextCurve(out failure);
-                if (levels == null)
+                double[] raw = _source.TryNextCurve(out failure);
+                if (raw == null)
                 {
                     lastFailure = failure ?? "无曲线";
                     continue;
                 }
 
+                // 偏移在此统一加一次：曲线显示、峰值判定、IL/RL 与 CSV 都基于同一份电平。
+                var levels = (double[])raw.Clone();
+                YinXun2CurvePreparation.ApplyLevelOffset(levels, _metricsConfig.LevelOffsetDb);
+
                 // 留一份曲线给界面双击查看（仅内存，不落盘）
                 row.LevelsDb = levels;
                 row.MetersPerRow = _metricsConfig.MetersPerRow;
-                row.PeakThresholdDb = CurveMetrics.ResolveThreshold(levels, _metricsConfig);
-                row.PeakMergeGapRows = _metricsConfig.RowsOfMeters(_metricsConfig.PeakMergeGapM);
+                row.PeakThresholdDb = _metricsConfig.PeakThresholdDb;
+                row.PeakMergeGapRows = _metricsConfig.PeakMergeGapRows;
+                row.AvgHalfWindowRows = _metricsConfig.AvgHalfWindowRows;
+                row.LevelOffsetDb = _metricsConfig.LevelOffsetDb;
 
                 PathMetrics m = CurveMetrics.Compute(levels, inChannel, outChannel, _metricsConfig);
                 if (!m.Succeeded)
@@ -263,6 +275,26 @@ namespace GmixLx.Orchestration
                     lastFailure = m.Failure;
                     continue;
                 }
+
+                // IL 全部改用段差法（2026-12-05 裁定）：沿用 8 峰分段，
+                // RL / 光程 / 链路长度仍由 CurveMetrics 给出。
+                var peaks = CurveMetrics.FindPeaks(levels, _metricsConfig.PeakThresholdDb,
+                    _metricsConfig.PeakMergeGapRows);
+                double segIlIn, segIlDut, segIlOut;
+                if (OcsSegmentMetrics.TryComputeIl(levels, inChannel, outChannel, _metricsConfig,
+                        peaks, OcsSegmentMetrics.MaxEndWindowPoints,
+                        out segIlIn, out segIlDut, out segIlOut))
+                {
+                    m.IlIn = segIlIn;
+                    m.IlDut = segIlDut;
+                    m.IlOut = segIlOut;
+                }
+                else
+                {
+                    lastFailure = "IL 段差法不可计算（峰数或取样窗口不足）";
+                    continue;
+                }
+
                 if (_mapper != null) m = _mapper.ToReport(m);
 
                 ilIn += m.IlIn; ilDut += m.IlDut; ilOut += m.IlOut;

@@ -25,7 +25,7 @@ namespace GmixLx.Core
         /// 设备 dB 刻度（原生 IL = DbAlpha × 真值 IL）。
         /// 2026-11-17 用 EXFO FVA-3150 单支路 0–10 dB 衰减扫描验证：α=0.9985±0.0051，
         /// R²=0.99974；不再使用试标定的 0.9414，也不再放大 6.2%。
-        /// 运行期用于 IL 换算（÷alpha）与阈值余量折算。
+        /// 运行期仅用于 IL 换算（÷alpha）；阈值已改为与 demo 一致的绝对 −77.5 dB，不再按 α 折算。
         /// </summary>
         public double DbAlpha { get; set; }
 

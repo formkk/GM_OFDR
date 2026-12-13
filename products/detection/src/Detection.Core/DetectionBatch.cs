@@ -48,6 +48,12 @@ namespace Detection.Core
     /// <summary>批次设备信息（SRS §6.2）。</summary>
     public sealed class BatchDeviceInfo
     {
+        /// <summary>
+        /// OFDR 平台标识（SRS §6.2，取值见 <see cref="OfdrPlatformNames"/>）：
+        /// `QT2144` = 已退役的 GM-IX G1；`YinXun2` = 现行映讯 GM-IX；`LGA50` = 昊衡 LGA50-D。
+        /// </summary>
+        public string ofdrPlatform { get; set; }
+
         public string ofdrSn { get; set; }
         public string ocs1x8Sn { get; set; }
         public string ocs8x8Sn { get; set; }

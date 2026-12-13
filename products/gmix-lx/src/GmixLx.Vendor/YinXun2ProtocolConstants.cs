@@ -2,7 +2,7 @@ namespace GmixLx.Vendor
 {
     /// <summary>
     /// YinXun_2（映讯_2）OCS SDK 常量唯一来源（规则 30：其他文件不得出现协议字面量）。
-    /// 依据：references/YinXun_2/customer/ocs_measurement.h、docs/detection/映讯_2_硬件与SDK接入核查_2026-11-16.md。
+    /// 依据：references/YinXun_2/customer/ocs_measurement.h、docs/detection/GM-IX_硬件与SDK接入核查_2026-11-16.md。
     /// 注意：**就绪超时不在此文件**——它是运行参数，由调用方注入。
     /// </summary>
     public static class YinXun2ProtocolConstants

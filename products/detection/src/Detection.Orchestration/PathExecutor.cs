@@ -56,9 +56,10 @@ namespace Detection.Orchestration
             {
                 SwitchOptics(entry, result);
 
-                if (_config.settleMs <= 0)
-                    throw new InvalidOperationException("settleMs 未配置：光路稳定时间未实测（TBD-O03），必须现场填写，禁止使用默认值");
-                Thread.Sleep(_config.settleMs);
+                if (_config.settleMs < 0 || _config.settleMs > 500)
+                    throw new InvalidOperationException("settleMs 超出配置范围 0~500 ms（SDD §8.1）");
+                if (_config.settleMs > 0)
+                    Thread.Sleep(_config.settleMs);
 
                 GroupProduction production = _producer.Produce(_pipeline.StagingGroupDir(groupId), entry, entry.averageCount);
                 if (production == null)

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>Detection.Vendor</AssemblyName>
     <RootNamespace>Detection.Vendor</RootNamespace>
     <LangVersion>latest</LangVersion>
@@ -17,6 +17,11 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Detection.Core\Detection.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 原生结构体布局只在程序集内可见，测试用 Marshal 尺寸/偏移做 ABI 校验。 -->
+    <InternalsVisibleTo Include="Detection.Tests" />
   </ItemGroup>
 
 </Project>

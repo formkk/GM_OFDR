@@ -8,12 +8,12 @@ namespace GmixLx.Orchestration
 {
     /// <summary>
     /// 指标表落盘（MVP 唯一产物）：一行一路径，列序与 demo 指标表一致。
-    /// RL 为 dB_rel（LGA50 曲线是 dB 相对值，不是 dBm）。
+    /// RL 为 dBm（曲线电平已按界面“电平偏移”映射到绝对功率参考）。
     /// </summary>
     public static class MetricTableCsv
     {
         public const string Header =
-            "组别,IN端口,OUT端口,IL-IN(dB),IL-DUT(dB),IL-OUT(dB),RL-IN(dB_rel),RL-DUT(dB_rel),RL-OUT(dB_rel),DUT光程(m),链路长度(m),有效采样,备注";
+            "组别,IN端口,OUT端口,IL-IN(dB),IL-DUT(dB),IL-OUT(dB),RL-IN(dBm),RL-DUT(dBm),RL-OUT(dBm),DUT光程(m),链路长度(m),有效采样,备注";
 
         public static void Write(string path, IEnumerable<MetricTableRow> rows)
         {

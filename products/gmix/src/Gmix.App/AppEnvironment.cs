@@ -48,7 +48,7 @@ namespace Gmix.App
             if (File.Exists(Path.Combine(baseDir, "qt_acq.dll"))) return Path.GetFullPath(baseDir);
             string sub = Path.Combine(baseDir, "runtime");
             if (File.Exists(Path.Combine(sub, "qt_acq.dll"))) return Path.GetFullPath(sub);
-            return FindUpwards(baseDir, Path.Combine("GM-IX", "runtime"), "qt_acq.dll");
+            return FindUpwards(baseDir, Path.Combine("gmix", "runtime"), "qt_acq.dll");
         }
 
         static string ResolveAcquirer(string baseDir)

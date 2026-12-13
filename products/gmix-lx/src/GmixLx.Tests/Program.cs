@@ -65,7 +65,7 @@ namespace GmixLx.Tests
                     int yx2Samples = args.Length > 5 ? int.Parse(args[5], CultureInfo.InvariantCulture) : 1;
                     double yx2Margin = args.Length > 6
                         ? double.Parse(args[6], CultureInfo.InvariantCulture)
-                        : new CurveMetricsConfig().NoiseFloorMarginDb;
+                        : 0.0;
                     uint yx2TemporalN = args.Length > 7
                         ? uint.Parse(args[7], CultureInfo.InvariantCulture)
                         : YinXun2ProtocolConstants.DefaultTemporalAverageN;
@@ -143,6 +143,32 @@ namespace GmixLx.Tests
                 }
             }
 
+            // 行数参数对比：--compare-window <csv> [thresholdDb] [markAM] [markDM] [calibrationPath]
+            if (args.Length > 0 && args[0] == "--compare-window")
+            {
+                try
+                {
+                    string csvPath = args.Length > 1 ? args[1] : null;
+                    double windowThreshold = args.Length > 2
+                        ? double.Parse(args[2], CultureInfo.InvariantCulture)
+                        : -77.5;
+                    double windowMarkA = args.Length > 3
+                        ? double.Parse(args[3], CultureInfo.InvariantCulture)
+                        : double.NaN;
+                    double windowMarkD = args.Length > 4
+                        ? double.Parse(args[4], CultureInfo.InvariantCulture)
+                        : double.NaN;
+                    string windowCalibration = args.Length > 5 && args[5].Length > 0 ? args[5] : null;
+                    return WindowCompareCli.Run(csvPath, windowThreshold, windowMarkA, windowMarkD,
+                        windowCalibration);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("COMPARE WINDOW FATAL: " + ex.Message);
+                    return 2;
+                }
+            }
+
             int failures = 0;
             try
             {
@@ -157,9 +183,12 @@ namespace GmixLx.Tests
                 RunSerialization(ref failures);
                 RunFrameLog(ref failures);
                 YinXun2CalibrationTests.Run(ref failures);
+                DemoParityTests.Run(ref failures);
+                MetricWindowCompareTests.Run(ref failures);
                 YinXun2ClientTests.Run(ref failures);
                 YinXun2TableTests.Run(ref failures);
                 OrchestrationTests.Run(ref failures);
+                PufValidationTests.Run(ref failures);
             }
             catch (Exception ex)
             {

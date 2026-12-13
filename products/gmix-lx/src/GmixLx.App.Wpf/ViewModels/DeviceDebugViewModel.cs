@@ -28,41 +28,35 @@ namespace GmixLx.App.Wpf.ViewModels
     /// </summary>
     public sealed class DeviceDebugViewModel : INotifyPropertyChanged, IDisposable
     {
-        /// <summary>
-        /// 峰判定余量（dB）：取 64 路标定给出的稳定值 30（25/30/35 稳定检出 8 峰，15/20 会多出伪峰）；
-        /// 原 WinForms 页取 22，噪声区会产出伪峰，本页统一到 30。
-        /// </summary>
-        const double PeakMarginDb = 30.0;
-        const int PeakMergeGapRows = 22;
+        /// <summary>与指标表共用的峰判定阈值（dB，demo 的「RL门限」）；合并间隔固定 50 行。</summary>
+        const int PeakMergeGapRows = 50;
 
         /// <summary>右下角事件表只显示该距离之后的峰（0.05 m 之前为零距/连接器伪峰）。</summary>
         const double MinimumTablePositionM = 0.05;
 
         /// <summary>相邻峰最小间距（米）：小于该值合并为一个事件，保留较强者。</summary>
-        const double MinPeakSeparationM = 0.010;
+        const double MinPeakSeparationM = 0.005;
 
         /// <summary>旁瓣检查窗口（米）：窗口内存在高出 dropDb 的峰即判旁瓣。</summary>
-        const double SidelobeWindowM = 0.020;
+        const double SidelobeWindowM = 0.010;
 
         /// <summary>旁瓣判定的电平差（dB）。</summary>
         const double SidelobeDropDb = 8.0;
 
         const double MaxDistanceM = 68.1334;
 
-        /// <summary>空间平均固定 1 m；设备页不再暴露该输入。</summary>
-        const uint FixedSpatialAverageM = 1;
-
         readonly string _sdkDirectory;
-        readonly double _levelOffsetDb;
+        double _sessionOffsetDb;
 
-        string _temporalAverageText = YinXun2Station.DefaultTemporalAverageN.ToString(CultureInfo.InvariantCulture);
-        // 缺省 A/B = 显示上限 12.00 m 的中央 80%（两端各留 10%）。
-        string _roiStartText = "1.20";
-        string _roiEndText = "10.80";
-        string _displayMaxText = "12.00";
+        string _spatialAverageText;
+        string _temporalAverageText;
+        string _roiStartText;
+        string _roiEndText;
+        string _displayMaxText;
         string _ilText = "-- dB";
         string _rlText = "-- dB";
         string _continuousButtonText = "连续采集";
+        string _continuousButtonGlyph = "▶▶";
 
         YinXun2SingleSession _session;
         CancellationTokenSource _cts;
@@ -70,20 +64,25 @@ namespace GmixLx.App.Wpf.ViewModels
         bool _acquiring;
         bool _disposed;
 
-        public DeviceDebugViewModel(string sdkDirectory, string calibrationPath)
+        public DeviceDebugViewModel(string sdkDirectory)
         {
             _sdkDirectory = sdkDirectory;
-            if (!string.IsNullOrEmpty(calibrationPath) && File.Exists(calibrationPath))
-            {
-                try
-                {
-                    _levelOffsetDb = YinXun2ReferenceCalibration.Load(calibrationPath).LevelOffsetDb;
-                }
-                catch (Exception)
-                {
-                    _levelOffsetDb = 0.0;
-                }
-            }
+
+            // 开机默认值来自程序目录 config.txt；界面输入优先。
+            DeviceConfig config = AppSettings.Current.Device;
+            _spatialAverageText = config.SpatialAverageM.ToString(CultureInfo.InvariantCulture);
+            _temporalAverageText = config.TemporalAverageN.ToString(CultureInfo.InvariantCulture);
+            _roiStartText = config.RoiStartM.ToString("F2", CultureInfo.InvariantCulture);
+            _roiEndText = config.RoiEndM.ToString("F2", CultureInfo.InvariantCulture);
+            _displayMaxText = config.DisplayMaxM.ToString("F2", CultureInfo.InvariantCulture);
+
+            DeviceSessionRegistry.DeviceTakenByOtherPage += OnDeviceTakenByOtherPage;
+        }
+
+        /// <summary>指标表接管设备：会话已由登记处关闭，保留引用等下次采集时按 IsDisposed 重建；连续采集让位。</summary>
+        void OnDeviceTakenByOtherPage()
+        {
+            if (_cts != null) StopContinuous();
         }
 
         /// <summary>帧就绪，由视图负责把曲线/峰/ROI 推给画布控件（附带显示上限，单位 m；单次采集需复位视窗）。</summary>
@@ -98,6 +97,25 @@ namespace GmixLx.App.Wpf.ViewModels
         {
             get { return _temporalAverageText; }
             set { Set(ref _temporalAverageText, value, "TemporalAverageText"); }
+        }
+
+        /// <summary>全局测量设置：峰阈值与电平偏移，与指标表页共用。</summary>
+        public AppSettings Settings
+        {
+            get { return AppSettings.Current; }
+        }
+
+        /// <summary>设备内部参考段距离（m）：界面距离与 ROI 均以扣除后的 DUT 坐标表示。</summary>
+        public double InternalReferencePeakM
+        {
+            get { return AppSettings.Current.InternalReferencePeakM; }
+        }
+
+        /// <summary>空间平均（m），对应厂商 UI 的同名参数；默认 1。</summary>
+        public string SpatialAverageText
+        {
+            get { return _spatialAverageText; }
+            set { Set(ref _spatialAverageText, value, "SpatialAverageText"); }
         }
 
         public string RoiStartText
@@ -156,6 +174,19 @@ namespace GmixLx.App.Wpf.ViewModels
             private set { Set(ref _continuousButtonText, value, "ContinuousButtonText"); }
         }
 
+        /// <summary>连续采集按钮左侧图标：运行中为实心方块，空闲为主播三角。</summary>
+        public string ContinuousButtonGlyph
+        {
+            get { return _continuousButtonGlyph; }
+            private set { Set(ref _continuousButtonGlyph, value, "ContinuousButtonGlyph"); }
+        }
+
+        /// <summary>是否处于连续采集。</summary>
+        public bool IsContinuous
+        {
+            get { return _cts != null; }
+        }
+
         /// <summary>单次采集可用：未在采集中、未连续采集。</summary>
         public bool CanRunOnce
         {
@@ -181,14 +212,16 @@ namespace GmixLx.App.Wpf.ViewModels
 
             if (string.IsNullOrEmpty(_sdkDirectory))
             {
-                error = "未找到映讯 SDK 目录（references/YinXun_2/customer）";
+                error = "未找到 SDK 目录（references/YinXun_2/customer）";
                 return false;
             }
 
+            uint spatial;
             uint temporal;
             double start;
             double end;
-            if (!TryReadInt(TemporalAverageText, 1, 100, "采集次数", out temporal, out error)) return false;
+            if (!TryReadInt(SpatialAverageText, 1, 20, "空间平均 m", out spatial, out error)) return false;
+            if (!TryReadInt(TemporalAverageText, 1, 100, "时间平均", out temporal, out error)) return false;
             if (!TryReadMeters(RoiStartText, "ROI 起点", out start, out error)) return false;
             if (!TryReadMeters(RoiEndText, "ROI 终点", out end, out error)) return false;
             if (end <= start)
@@ -199,36 +232,71 @@ namespace GmixLx.App.Wpf.ViewModels
 
             request = new AcquireRequest
             {
-                SpatialM = FixedSpatialAverageM,
+                SpatialM = spatial,
                 TemporalN = temporal,
-                RoiStartM = start,
-                RoiEndM = end
+                // 界面用扣除内部参考段后的 DUT 坐标；SDK 需要原生距离。
+                RoiStartM = start + InternalReferencePeakM,
+                RoiEndM = end + InternalReferencePeakM
             };
             return true;
         }
 
         YinXun2SingleFrame AcquireFrame(AcquireRequest request)
         {
-            if (_session == null
-                || _session.SpatialAverageM != request.SpatialM
-                || _session.TemporalAverageN != request.TemporalN)
+            double offsetDb = AppSettings.Current.LevelOffsetDb;
+            EnsureSession(request, offsetDb);
+
+            try
             {
-                if (_session != null)
-                {
-                    _session.Dispose();
-                    _session = null;
-                }
-                _session = YinXun2SingleSession.Open(_sdkDirectory,
-                    request.SpatialM, request.TemporalN, request.RoiStartM, request.RoiEndM,
-                    _levelOffsetDb);
+                return _session.Acquire(AppSettings.Current.PeakThresholdDb, PeakMergeGapRows);
             }
-            else if (Math.Abs(_session.RoiStartM - request.RoiStartM) > 1e-9
-                || Math.Abs(_session.RoiEndM - request.RoiEndM) > 1e-9)
+            catch (Exception ex) when (IsSessionLost(ex))
             {
-                _session.SetRoi(request.RoiStartM, request.RoiEndM);
+                // 指标表刚打开/关闭过设备时，缓存句柄会失效（厂商 upringbuffer 冲突）：
+                // 重建会话后重试一次，仍失败则把错误交给界面。
+                CloseSession();
+                EnsureSession(request, offsetDb);
+                return _session.Acquire(AppSettings.Current.PeakThresholdDb, PeakMergeGapRows);
+            }
+        }
+
+        void EnsureSession(AcquireRequest request, double offsetDb)
+        {
+            if (_session != null && !_session.IsDisposed
+                && _session.SpatialAverageM == request.SpatialM
+                && _session.TemporalAverageN == request.TemporalN
+                && Math.Abs(_sessionOffsetDb - offsetDb) <= 1e-9)
+            {
+                if (Math.Abs(_session.RoiStartM - request.RoiStartM) > 1e-9
+                    || Math.Abs(_session.RoiEndM - request.RoiEndM) > 1e-9)
+                {
+                    _session.SetRoi(request.RoiStartM, request.RoiEndM);
+                }
+                return;
             }
 
-            return _session.Acquire(PeakMarginDb, PeakMergeGapRows);
+            CloseSession();
+            _session = YinXun2SingleSession.Open(_sdkDirectory,
+                request.SpatialM, request.TemporalN, request.RoiStartM, request.RoiEndM,
+                offsetDb, InternalReferencePeakM);
+            _sessionOffsetDb = offsetDb;
+            DeviceSessionRegistry.Register(_session);
+        }
+
+        void CloseSession()
+        {
+            if (_session == null) return;
+            DeviceSessionRegistry.Unregister(_session);
+            _session.Dispose();
+            _session = null;
+        }
+
+        /// <summary>会话失效类错误：句柄已被释放，或设备采集缓冲被其它会话占用。</summary>
+        static bool IsSessionLost(Exception ex)
+        {
+            if (ex is ObjectDisposedException) return true;
+            var detection = ex as DetectionException;
+            return detection != null && detection.ErrorClass == ErrorClass.Device;
         }
 
         public async Task RunOnceAsync()
@@ -280,6 +348,7 @@ namespace GmixLx.App.Wpf.ViewModels
 
             _cts = new CancellationTokenSource();
             ContinuousButtonText = "停止";
+            ContinuousButtonGlyph = "■";
             RaiseStateChanged();
             _continuousTask = ContinuousLoopAsync(request, _cts.Token);
         }
@@ -308,6 +377,8 @@ namespace GmixLx.App.Wpf.ViewModels
                     }
                     catch (Exception ex)
                     {
+                        // 设备被指标表接管时会话被关闭，属正常让位，不再弹错。
+                        if (token.IsCancellationRequested) break;
                         RaiseError("采集失败：" + ex.Message);
                         break;
                     }
@@ -326,6 +397,7 @@ namespace GmixLx.App.Wpf.ViewModels
             finally
             {
                 ContinuousButtonText = "连续采集";
+                ContinuousButtonGlyph = "▶▶";
                 CancellationTokenSource cts = _cts;
                 _cts = null;
                 if (cts != null) cts.Dispose();
@@ -367,7 +439,7 @@ namespace GmixLx.App.Wpf.ViewModels
 
             IlText = FormatDb(frame.RoiIlDb);
             // 厂商 SDK 的 ROI RL 是未加显示偏移的原始电平，需叠加曲线偏移才能与厂商 GUI 对上。
-            RlText = FormatDb(frame.RoiRlDb + _levelOffsetDb);
+            RlText = FormatDb(frame.RoiRlDb + AppSettings.Current.LevelOffsetDb);
 
             double pitch = frame.PitchM > 0 ? frame.PitchM : YinXun2Station.NativePitchM;
             List<PeakEvent> events = PeakEventFilter.Apply(frame.Peaks, pitch,
@@ -386,8 +458,8 @@ namespace GmixLx.App.Wpf.ViewModels
             foreach (PeakEvent item in events)
             {
                 CurvePeak peak = item.Peak;
-                double positionM = peak.Centroid * pitch;
-                // 0.05 m 之前的零距/连接器伪峰不进事件表。
+                double positionM = peak.Centroid * pitch - InternalReferencePeakM;
+                // 内部参考段及 0.05 m 之前的零距/连接器伪峰不进事件表。
                 if (positionM < MinimumTablePositionM) continue;
 
                 string label;
@@ -524,6 +596,7 @@ namespace GmixLx.App.Wpf.ViewModels
         void RaiseStateChanged()
         {
             OnPropertyChanged("CanRunOnce");
+            OnPropertyChanged("IsContinuous");
         }
 
         void Set(ref string field, string value, string name)
@@ -545,6 +618,7 @@ namespace GmixLx.App.Wpf.ViewModels
         {
             if (_disposed) return;
             _disposed = true;
+            DeviceSessionRegistry.DeviceTakenByOtherPage -= OnDeviceTakenByOtherPage;
 
             CancellationTokenSource cts = _cts;
             _cts = null;
@@ -553,11 +627,7 @@ namespace GmixLx.App.Wpf.ViewModels
                 cts.Cancel();
                 cts.Dispose();
             }
-            if (_session != null)
-            {
-                _session.Dispose();
-                _session = null;
-            }
+            CloseSession();
         }
     }
 }

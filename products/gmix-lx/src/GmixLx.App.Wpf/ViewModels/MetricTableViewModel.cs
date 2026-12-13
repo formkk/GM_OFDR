@@ -26,7 +26,6 @@ namespace GmixLx.App.Wpf.ViewModels
         string _temporalAverageText = YinXun2Station.DefaultTemporalAverageN.ToString(CultureInfo.InvariantCulture);
         string _markAText = "4.440";
         string _markDText = "10.601";
-        string _marginText = "22";
 
         CancellationTokenSource _cts;
         bool _running;
@@ -99,10 +98,10 @@ namespace GmixLx.App.Wpf.ViewModels
             set { Set(ref _markDText, value, "MarkDText"); }
         }
 
-        public string MarginText
+        /// <summary>全局测量设置：电平偏移与设备调试页共用同一份。</summary>
+        public AppSettings Settings
         {
-            get { return _marginText; }
-            set { Set(ref _marginText, value, "MarginText"); }
+            get { return AppSettings.Current; }
         }
 
         public bool IsRunning
@@ -216,7 +215,7 @@ namespace GmixLx.App.Wpf.ViewModels
             uint temporal;
             uint samples;
             if (!TryReadInt(SpatialAverageText, 1, 20, "空间平均 m", out spatial, out error)
-                || !TryReadInt(TemporalAverageText, 1, 100, "时间平均 n", out temporal, out error)
+                || !TryReadInt(TemporalAverageText, 1, 100, "采集系数", out temporal, out error)
                 || !TryReadInt(SamplesText, 1, 20, "采样次数", out samples, out error))
             {
                 Report("参数错误：" + error, StatusKind.Danger);
@@ -240,6 +239,10 @@ namespace GmixLx.App.Wpf.ViewModels
             string com8 = (Com8x8Text ?? "").Trim();
             CancellationToken token = _cts.Token;
             SynchronizationContext ui = SynchronizationContext.Current;
+
+            // 映讯 SDK 同一时刻只容一个采集会话：先关闭曲线页缓存的句柄，
+            // 否则指标表打开后曲线页再采集会报 "mla_upringbuffer_start failed (-1)"。
+            DeviceSessionRegistry.CloseAll();
 
             Task.Run(delegate
             {
@@ -266,7 +269,7 @@ namespace GmixLx.App.Wpf.ViewModels
                                 result.ValidPaths, result.FailedPaths, result.DurationMs / 1000.0);
                             string failures = result.DescribeFailures();
                             if (!string.IsNullOrEmpty(failures)) text += " · 失败原因：" + failures;
-                            text += " · 映讯 GM-IX：RL 为设备内部参考";
+                            text += " · RL 为设备内部参考";
                             SetElapsed((result.DurationMs / 1000.0)
                                 .ToString("F1", CultureInfo.InvariantCulture) + " s");
                             Report(text, result.FailedPaths > 0 ? StatusKind.Normal : StatusKind.Success);
@@ -343,7 +346,7 @@ namespace GmixLx.App.Wpf.ViewModels
             return true;
         }
 
-        /// <summary>读取并校验 A/D/余量：A/D 以米输入，任一项非法都拒绝开批。</summary>
+        /// <summary>读取并校验 A/D/峰阈值/电平偏移：任一项非法都拒绝开批。</summary>
         bool TryReadCriteria(out CurveMetricsConfig config, out string error)
         {
             config = YinXun2PathMeasurer.DefaultReferenceMetrics();
@@ -351,7 +354,8 @@ namespace GmixLx.App.Wpf.ViewModels
 
             double markA;
             double markD;
-            double margin;
+            double offset;
+            double threshold;
             if (!TryParse(MarkAText, out markA) || markA <= 0)
             {
                 error = "开始位置须为正数（米）";
@@ -362,15 +366,21 @@ namespace GmixLx.App.Wpf.ViewModels
                 error = "终止位置须大于开始位置（米）";
                 return false;
             }
-            if (!TryParse(MarginText, out margin) || margin < 0 || margin > 60)
+            if (!TryParse(Settings.LevelOffsetText, out offset) || offset < -200 || offset > 200)
             {
-                error = "阈值余量须在 0~60 dB";
+                error = "电平偏移须在 -200~200 dB";
+                return false;
+            }
+            if (!TryParse(Settings.PeakThresholdText, out threshold) || threshold < -300 || threshold > 300)
+            {
+                error = "峰阈值须在 -300~300 dB";
                 return false;
             }
 
             config.MarkAM = markA;
             config.MarkDM = markD;
-            config.NoiseFloorMarginDb = margin;
+            config.LevelOffsetDb = offset;
+            config.PeakThresholdDb = threshold;
             return true;
         }
 

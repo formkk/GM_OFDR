@@ -1,0 +1,370 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <!-- ===== 颜色：四层色彩语言 =====
+         背景色：Page / Card / Input / Header
+         主色：Accent / Action / Continuous（两个采集按钮、OCS“应用”、选中态）
+         高注意力色：Highlight（OCS 状态、IL-DUT/RL-DUT）
+         通用字符色：TextPrimary / TextMuted
+         曲线/峰/游标/参考线属于数据色，不参与上述四层。 -->
+    <Color x:Key="PageBackgroundColor">#12131C</Color>
+    <Color x:Key="CardBackgroundColor">#1B1D2B</Color>
+    <Color x:Key="InputBackgroundColor">#171926</Color>
+    <Color x:Key="HeaderBackgroundColor">#232638</Color>
+    <Color x:Key="BorderColor">#2F3450</Color>
+    <Color x:Key="AccentColor">#8B5CF6</Color>
+    <Color x:Key="AccentPressedColor">#7C3AED</Color>
+    <Color x:Key="ActionColor">#8B5CF6</Color>
+    <Color x:Key="ActionPressedColor">#7C3AED</Color>
+    <Color x:Key="TextPrimaryColor">#D8DDF2</Color>
+    <Color x:Key="TextMutedColor">#9AA3C2</Color>
+    <Color x:Key="DangerColor">#F7768E</Color>
+    <Color x:Key="SuccessColor">#9ECE6A</Color>
+    <Color x:Key="HighlightColor">#7DCFFF</Color>
+    <Color x:Key="RowFailureColor">#2A1F2C</Color>
+    <Color x:Key="GroupBandOddColor">#1B1D2B</Color>
+    <Color x:Key="GroupBandEvenColor">#202337</Color>
+    <Color x:Key="GroupTintColor">#2A2B4A</Color>
+    <Color x:Key="GridLineColor">#262A3D</Color>
+    <Color x:Key="AxisColor">#6E7590</Color>
+    <Color x:Key="CurveColor">#7AA2F7</Color>
+    <Color x:Key="PeakColor">#E0AF68</Color>
+    <Color x:Key="RoiBackgroundColor">#1A8B5CF6</Color>
+    <Color x:Key="CursorAColor">#E0AF68</Color>
+    <Color x:Key="CursorBColor">#7DCFFF</Color>
+    <Color x:Key="CursorBandColor">#1E8B5CF6</Color>
+    <Color x:Key="ThresholdColor">#565D78</Color>
+    <Color x:Key="ReferenceColor">#8FA3D9</Color>
+    <Color x:Key="ReferenceHighlightColor">#B7C5EE</Color>
+    <Color x:Key="PeakLabelColor">#E4E8F7</Color>
+    <Color x:Key="HoverColor">#9AA3C2</Color>
+    <Color x:Key="HoverBackgroundColor">#232638</Color>
+    <Color x:Key="PassBackgroundColor">#1B2E2B</Color>
+    <Color x:Key="FailBackgroundColor">#38222C</Color>
+    <Color x:Key="ContinuousIdleColor">#3B2F63</Color>
+    <Color x:Key="ContinuousRunningColor">#8E3038</Color>
+    <Color x:Key="PanelTopColor">#232638</Color>
+    <Color x:Key="PanelBottomColor">#1B1D2B</Color>
+    <Color x:Key="ActionTopColor">#A78BFA</Color>
+    <Color x:Key="ActionBottomColor">#7C3AED</Color>
+    <Color x:Key="ActionPressedTopColor">#8B5CF6</Color>
+    <Color x:Key="ActionPressedBottomColor">#6D28D9</Color>
+
+    <!-- 轻量层次：面板上下渐变、主动作按钮渐变（不做重拟物） -->
+    <LinearGradientBrush x:Key="PanelBackgroundBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="{DynamicResource PanelTopColor}" Offset="0" />
+        <GradientStop Color="{DynamicResource PanelBottomColor}" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="ActionGradientBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="{DynamicResource ActionTopColor}" Offset="0" />
+        <GradientStop Color="{DynamicResource ActionBottomColor}" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="ActionPressedGradientBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="{DynamicResource ActionPressedTopColor}" Offset="0" />
+        <GradientStop Color="{DynamicResource ActionPressedBottomColor}" Offset="1" />
+    </LinearGradientBrush>
+
+    <SolidColorBrush x:Key="PageBackgroundBrush" Color="{DynamicResource PageBackgroundColor}" />
+    <SolidColorBrush x:Key="CardBackgroundBrush" Color="{DynamicResource CardBackgroundColor}" />
+    <SolidColorBrush x:Key="InputBackgroundBrush" Color="{DynamicResource InputBackgroundColor}" />
+    <SolidColorBrush x:Key="HeaderBackgroundBrush" Color="{DynamicResource HeaderBackgroundColor}" />
+    <SolidColorBrush x:Key="BorderBrush" Color="{DynamicResource BorderColor}" />
+    <SolidColorBrush x:Key="AccentBrush" Color="{DynamicResource AccentColor}" />
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="{DynamicResource AccentPressedColor}" />
+    <SolidColorBrush x:Key="ActionBrush" Color="{DynamicResource ActionColor}" />
+    <SolidColorBrush x:Key="ActionPressedBrush" Color="{DynamicResource ActionPressedColor}" />
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="{DynamicResource TextPrimaryColor}" />
+    <SolidColorBrush x:Key="TextMutedBrush" Color="{DynamicResource TextMutedColor}" />
+    <SolidColorBrush x:Key="DangerBrush" Color="{DynamicResource DangerColor}" />
+    <SolidColorBrush x:Key="SuccessBrush" Color="{DynamicResource SuccessColor}" />
+    <SolidColorBrush x:Key="HighlightBrush" Color="{DynamicResource HighlightColor}" />
+    <SolidColorBrush x:Key="RowFailureBrush" Color="{DynamicResource RowFailureColor}" />
+    <SolidColorBrush x:Key="GroupBandOddBrush" Color="{DynamicResource GroupBandOddColor}" />
+    <SolidColorBrush x:Key="GroupBandEvenBrush" Color="{DynamicResource GroupBandEvenColor}" />
+    <SolidColorBrush x:Key="GroupTintBrush" Color="{DynamicResource GroupTintColor}" />
+    <SolidColorBrush x:Key="GridLineBrush" Color="{DynamicResource GridLineColor}" />
+    <SolidColorBrush x:Key="AxisBrush" Color="{DynamicResource AxisColor}" />
+    <SolidColorBrush x:Key="CurveBrush" Color="{DynamicResource CurveColor}" />
+    <SolidColorBrush x:Key="PeakBrush" Color="{DynamicResource PeakColor}" />
+    <SolidColorBrush x:Key="RoiBackgroundBrush" Color="{DynamicResource RoiBackgroundColor}" />
+    <SolidColorBrush x:Key="CursorABrush" Color="{DynamicResource CursorAColor}" />
+    <SolidColorBrush x:Key="CursorBBrush" Color="{DynamicResource CursorBColor}" />
+    <SolidColorBrush x:Key="CursorBandBrush" Color="{DynamicResource CursorBandColor}" />
+    <SolidColorBrush x:Key="ThresholdBrush" Color="{DynamicResource ThresholdColor}" />
+    <SolidColorBrush x:Key="ReferenceBrush" Color="{DynamicResource ReferenceColor}" />
+    <SolidColorBrush x:Key="ReferenceHighlightBrush" Color="{DynamicResource ReferenceHighlightColor}" />
+    <SolidColorBrush x:Key="PeakLabelBrush" Color="{DynamicResource PeakLabelColor}" />
+    <SolidColorBrush x:Key="HoverBrush" Color="{DynamicResource HoverColor}" />
+    <SolidColorBrush x:Key="PassBackgroundBrush" Color="{DynamicResource PassBackgroundColor}" />
+    <SolidColorBrush x:Key="FailBackgroundBrush" Color="{DynamicResource FailBackgroundColor}" />
+    <SolidColorBrush x:Key="HoverBackgroundBrush" Color="{DynamicResource HoverBackgroundColor}" />
+    <SolidColorBrush x:Key="ContinuousIdleBrush" Color="{DynamicResource ContinuousIdleColor}" />
+    <SolidColorBrush x:Key="ContinuousRunningBrush" Color="{DynamicResource ContinuousRunningColor}" />
+
+    <!-- ===== 字体与字号 ===== -->
+    <FontFamily x:Key="UiFontFamily">Microsoft YaHei</FontFamily>
+    <FontFamily x:Key="MonoFontFamily">Consolas</FontFamily>
+
+    <sys:Double x:Key="FontSizeBody">12</sys:Double>
+    <sys:Double x:Key="FontSizeSmall">11.5</sys:Double>
+    <sys:Double x:Key="FontSizeTitle">14</sys:Double>
+    <sys:Double x:Key="FontSizeMono">12</sys:Double>
+    <sys:Double x:Key="FontSizeMonoSmall">10</sys:Double>
+
+    <!-- ===== 间距、圆角、边框 ===== -->
+    <sys:Double x:Key="Space4">4</sys:Double>
+    <sys:Double x:Key="Space8">8</sys:Double>
+    <sys:Double x:Key="Space12">12</sys:Double>
+    <sys:Double x:Key="Space16">16</sys:Double>
+    <sys:Double x:Key="Space24">24</sys:Double>
+    <sys:Double x:Key="TableRowHeight">26</sys:Double>
+    <sys:Double x:Key="TableHeaderHeight">40</sys:Double>
+
+    <CornerRadius x:Key="CardCornerRadius">2</CornerRadius>
+    <Thickness x:Key="CardBorderThickness">1</Thickness>
+    <Thickness x:Key="CardPadding">14,8,14,8</Thickness>
+    <Thickness x:Key="PagePadding">16,12,16,12</Thickness>
+    <Thickness x:Key="PageMargin">16</Thickness>
+
+    <!-- ===== 基础样式 ===== -->
+    <Style TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource UiFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+
+    <Style x:Key="MutedTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource UiFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeSmall}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+    </Style>
+
+    <Style x:Key="TitleTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource UiFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeTitle}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+
+    <Style x:Key="MonoTextStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource MonoFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeMono}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+
+    <Style x:Key="CardStyle" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource PanelBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+        <Setter Property="BorderThickness" Value="{StaticResource CardBorderThickness}" />
+        <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}" />
+        <Setter Property="Padding" Value="{StaticResource CardPadding}" />
+    </Style>
+
+    <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource ActionGradientBrush}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="16,6" />
+        <Setter Property="FontFamily" Value="{StaticResource UiFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="2"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ActionPressedGradientBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter Property="Opacity" Value="0.88" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.4" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="SecondaryButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="16,6" />
+        <Setter Property="FontFamily" Value="{StaticResource UiFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="2"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBackgroundBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.4" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 连续采集：空闲深绿，运行中（停止）深红；避免用固定 Hover 色覆盖状态色 -->
+    <Style x:Key="ContinuousButtonStyle" TargetType="Button">
+        <Setter Property="Background" Value="{DynamicResource ContinuousIdleBrush}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="16,6" />
+        <Setter Property="FontFamily" Value="{StaticResource UiFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="2"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Opacity" Value="0.88" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Opacity" Value="0.75" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.4" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsContinuous}" Value="True">
+                <Setter Property="Background" Value="{DynamicResource ContinuousRunningBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- 右键菜单：深色，与整体界面一致 -->
+    <Style x:Key="DarkContextMenuStyle" TargetType="ContextMenu">
+        <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="FontFamily" Value="{StaticResource UiFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContextMenu">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="1" CornerRadius="3" Padding="4">
+                        <ItemsPresenter />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="DarkMenuItemStyle" TargetType="MenuItem">
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="FontFamily" Value="{StaticResource UiFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="MenuItem">
+                    <Border x:Name="Bd" Background="Transparent" CornerRadius="2" Padding="8,4">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="18" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="Check" Text="✓" Visibility="Collapsed"
+                                       Foreground="{DynamicResource AccentBrush}" />
+                            <ContentPresenter Grid.Column="1" ContentSource="Header"
+                                              RecognizesAccessKey="True"
+                                              VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBackgroundBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.4" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ToolToggleButtonStyle" TargetType="ToggleButton">
+        <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="10,3" />
+        <Setter Property="FontFamily" Value="{StaticResource UiFontFamily}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeSmall}" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <Border x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="2"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverBackgroundBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentBrush}" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                            <Setter Property="Foreground" Value="White" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.4" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

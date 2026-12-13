@@ -33,7 +33,7 @@ namespace GmixLx.Vendor
             if (spatialAverageM == 0)
                 throw new ArgumentOutOfRangeException("spatialAverageM", "空间平均 m 必须 ≥ 1");
             if (temporalAverageN == 0)
-                throw new ArgumentOutOfRangeException("temporalAverageN", "时间平均 n 必须 ≥ 1");
+                throw new ArgumentOutOfRangeException("temporalAverageN", "时间平均必须 ≥ 1");
 
             _sdk.Open(sdkDirectory, spatialAverageM, temporalAverageN);
             _opened = true;
@@ -88,7 +88,7 @@ namespace GmixLx.Vendor
 
             throw new YinXun2Exception(ErrorClass.Measurement,
                 "等待平均帧就绪超时（" + timeoutMs + " ms，最后 AverageCount=" + last.AverageCount +
-                "）；请确认时间平均 n 与 ROI 设置");
+                "）；请确认时间平均与 ROI 设置");
         }
 
         public void Close()

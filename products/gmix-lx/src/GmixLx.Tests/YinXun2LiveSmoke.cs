@@ -56,10 +56,10 @@ namespace GmixLx.Tests
 
                 double[] levels = (double[])frame.LevelsDb.Clone();
                 YinXun2CurvePreparation.MaskInternalSection(levels, frame.DistanceM, calibration);
-                YinXun2CurvePreparation.ApplyLevelOffset(levels, calibration.LevelOffsetDb);
+                YinXun2CurvePreparation.ApplyLevelOffset(levels, nativeConfig.LevelOffsetDb);
 
-                double threshold = CurveMetrics.NoiseFloorMedian(levels) + nativeConfig.NoiseFloorMarginDb;
-                int mergeGap = nativeConfig.RowsOfMeters(nativeConfig.PeakMergeGapM);
+                double threshold = nativeConfig.PeakThresholdDb;
+                int mergeGap = nativeConfig.PeakMergeGapRows;
                 var peaks = CurveMetrics.FindPeaks(levels, threshold, mergeGap);
                 Console.WriteLine(string.Format(CultureInfo.InvariantCulture,
                     "原生  : {0} 点 / 步距 {1:F9} m / 中位 {2:F2} dB / 阈值 {3:F2} dB / 峰数 {4}",

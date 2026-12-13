@@ -5,6 +5,7 @@
 - 评估方案：[docs/cnn/评估方案.md](../docs/cnn/评估方案.md)
 - 评估结论：[docs/cnn/评估报告.md](../docs/cnn/评估报告.md)
 - 落地评估：[docs/cnn/落地评估.md](../docs/cnn/落地评估.md)（低频 PSD、多帧平均、阈值与阶段路线）
+- 跳线 PUF 纹理身份识别（EDCNN，2026-11-18 裁定）：[jumper_puf/数据集构建与可行性评估_2026-11-18.md](jumper_puf/数据集构建与可行性评估_2026-11-18.md)
 - 数据来源：`../devices/lga50/capture/raw_1m.bin`、`../devices/lga50/capture/raw_stream_01.bin`（只读，不复制、不修改）
 - 联讯数据：`../products/gmix/results/raw-50mhz-8ms-1seg.bin` 等 raw（int16 4 通道交织），经 `products/gmix/runtime/ofdr.dll` 离线转距离域曲线（只引用，不复制）
 
@@ -68,6 +69,17 @@ $py = "C:\Users\<user>\AppData\Local\Programs\Python\Python312\python.exe"
 
 # 落地评估：多帧平均、扰动、阈值、耗时
 .\.venv\Scripts\python.exe src\deploy_eval.py
+
+# 跳线 PUF（GM-IX窗口数据集）：不训练基线 + EDCNN 留一跳线 CV
+cd jumper_puf
+..\.venv\Scripts\python.exe baseline.py
+..\.venv\Scripts\python.exe train_edcnn.py
+..\.venv\Scripts\python.exe pretrain.py --objective denoise   # 无标签预训练（contrastive / denoise）
+
+# 浩恒 LGA50 逻辑窗口（2048 点 × 185 µm = 0.37888 m），产出 runs/jumper_puf/lga50_windows_20261113
+..\.venv\Scripts\python.exe extract_lga50_windows.py
+# 双域（GM-IX + 浩恒）不变性预训练，扰动仿真增强，冻结编码器 8 折留一跳线
+..\.venv\Scripts\python.exe pretrain2.py
 ```
 
 ## 输出

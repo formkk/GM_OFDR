@@ -1,8 +1,10 @@
 # GMIX 产品线（GM-IX / LGA50）
 
-面向 `references/qt2144-rs`（采集）、`references/ofdr-0.1.1-release`（处理）、`references/detect_1.0`（事件检测）的整机上位机产品线；当前支持联讯 GM-IX 整机与昊衡 LGA50-D 两类设备，并作为 OCS + OFDR 检测平台的继承基线。
+> **状态：历史设备线，已冻结（2026-11-17）。** GM-IX G1 整机（QT2144/千兆网）因设备缺陷退役，`Gmix.Vendor/Acquirer/App/Commit` 只保留缺陷修复与文档同步；`Gmix.Core`、`Gmix.Import` 仍被检测平台（`products/detection`）直接引用，继续维护。型号名 GM-IX 专指现行设备。
 
-**被测整机正式命名 GM-IX**：联讯完整单路 OFDR 设备，对外只有 1 个千兆 RJ45 采集网口和 1 个接 DUT 的光口；内部使用 QT2144 采集板 + `qt_acq` + `ofdr` + `detect` 三级软件链路。三级链路的数据格式、公式与实测值见 [GM-IX 三级数据处理链路数据报告](../../docs/gmix/GM-IX_三级数据处理链路数据报告.md)。
+面向 `references/qt2144-rs`（采集）、`references/ofdr-0.1.1-release`（处理）、`references/detect_1.0`（事件检测）的整机上位机产品线；本线已退役，仅保留对 GM-IX G1 整机的缺陷修复，昊衡 LGA50-D 适配由检测平台继承。
+
+**GM-IX G1 整机**：联讯完整单路 OFDR 设备，对外只有 1 个千兆 RJ45 采集网口和 1 个接 DUT 的光口；内部使用 QT2144 采集板 + `qt_acq` + `ofdr` + `detect` 三级软件链路。三级链路的数据格式、公式与实测值见 [GM-IX 三级数据处理链路数据报告](../../docs/archive/gmix-qt2144/GM-IX_三级数据处理链路数据报告.md)。
 
 上位机 MVP 边界：单次扫频、相对测量、事件表；不做多段、外触发、直连协议；绝对 RL 留到第二阶段。详见报告 §8.2。
 

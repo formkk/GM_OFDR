@@ -121,23 +121,37 @@
 
         <!-- 判据参数 -->
         <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="0,0,0,8">
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="空间平均 m" Style="{StaticResource FieldLabelStyle}" />
-                <TextBox Style="{StaticResource TableInputStyle}" Width="60"
-                         Text="{Binding SpatialAverageText, UpdateSourceTrigger=PropertyChanged}" />
-                <TextBlock Text="时间平均 n" Style="{StaticResource FieldLabelStyle}" Margin="12,0,6,0" />
-                <TextBox Style="{StaticResource TableInputStyle}" Width="60"
-                         Text="{Binding TemporalAverageText, UpdateSourceTrigger=PropertyChanged}" />
-                <TextBlock Text="开始位置(m)" Style="{StaticResource FieldLabelStyle}" Margin="12,0,6,0" />
-                <TextBox Style="{StaticResource TableInputStyle}" Width="72"
-                         Text="{Binding MarkAText, UpdateSourceTrigger=PropertyChanged}" />
-                <TextBlock Text="终止位置(m)" Style="{StaticResource FieldLabelStyle}" Margin="12,0,6,0" />
-                <TextBox Style="{StaticResource TableInputStyle}" Width="72"
-                         Text="{Binding MarkDText, UpdateSourceTrigger=PropertyChanged}" />
-                <TextBlock Text="阈值余量(dB)" Style="{StaticResource FieldLabelStyle}" Margin="12,0,6,0" />
-                <TextBox Style="{StaticResource TableInputStyle}" Width="60"
-                         Text="{Binding MarginText, UpdateSourceTrigger=PropertyChanged}" />
-            </StackPanel>
+            <DockPanel VerticalAlignment="Center">
+                <!-- 系统参数：固定在最右端，暗色底纹提示不要随意修改 -->
+                <Border DockPanel.Dock="Right"
+                        Background="{StaticResource PageBackgroundBrush}"
+                        BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                        CornerRadius="3" Padding="8,2,8,2" Margin="12,0,0,0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="峰阈值(dB)" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox Style="{StaticResource TableInputStyle}" Width="60"
+                                 Text="{Binding Settings.PeakThresholdText, UpdateSourceTrigger=PropertyChanged}" />
+                        <TextBlock Text="电平偏移(dB)" Style="{StaticResource FieldLabelStyle}" Margin="12,0,6,0" />
+                        <TextBox Style="{StaticResource TableInputStyle}" Width="60"
+                                 Text="{Binding Settings.LevelOffsetText, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                </Border>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="空间平均 m" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBox Style="{StaticResource TableInputStyle}" Width="60"
+                             Text="{Binding SpatialAverageText, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Text="采集系数" Style="{StaticResource FieldLabelStyle}" Margin="12,0,6,0" />
+                    <TextBox Style="{StaticResource TableInputStyle}" Width="60"
+                             Text="{Binding TemporalAverageText, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Text="开始位置(m)" Style="{StaticResource FieldLabelStyle}" Margin="12,0,6,0" />
+                    <TextBox Style="{StaticResource TableInputStyle}" Width="72"
+                             Text="{Binding MarkAText, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBlock Text="终止位置(m)" Style="{StaticResource FieldLabelStyle}" Margin="12,0,6,0" />
+                    <TextBox Style="{StaticResource TableInputStyle}" Width="72"
+                             Text="{Binding MarkDText, UpdateSourceTrigger=PropertyChanged}" />
+                </StackPanel>
+            </DockPanel>
         </Border>
 
         <!-- 顶部汇总：整体判定 + 有效/失败/待采集 + 用时 -->
@@ -255,13 +269,13 @@
                 <DataGridTextColumn Header="IL-OUT&#x0A;dB"
                                     Binding="{Binding IlOutText}"
                                     CellStyle="{StaticResource MetricCellStyle}" />
-                <DataGridTextColumn Header="RL-IN&#x0A;dB_rel"
+                <DataGridTextColumn Header="RL-IN&#x0A;dBm"
                                     Binding="{Binding RlInText}"
                                     CellStyle="{StaticResource MetricCellStyle}" />
-                <DataGridTextColumn Header="RL-DUT&#x0A;dB_rel"
+                <DataGridTextColumn Header="RL-DUT&#x0A;dBm"
                                     Binding="{Binding RlDutText}"
                                     CellStyle="{StaticResource MetricCellStyle}" />
-                <DataGridTextColumn Header="RL-OUT&#x0A;dB_rel"
+                <DataGridTextColumn Header="RL-OUT&#x0A;dBm"
                                     Binding="{Binding RlOutText}"
                                     CellStyle="{StaticResource MetricCellStyle}" />
                 <DataGridTextColumn Header="DUT&#x0A;光程(m)"

@@ -10,14 +10,32 @@
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
+    <Version>1.0.0</Version>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- 与 GM-IX 上位机统一图标（复用产品线资产，不复制文件） -->
     <ApplicationIcon>..\..\..\gmix\Assets\guangmai.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
 
   <ItemGroup>
     <Resource Include="..\..\..\gmix\Assets\guangmai.ico" Link="Assets\guangmai.ico" />
+    <!-- 开发/调试：config.txt 复制到 bin 输出目录，程序从 exe 同目录读取 -->
+    <None Include="..\..\config\config.txt" Link="config.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+
+  <!--
+    发布：不覆盖现场的 config.txt。
+    - config.default.txt 每次发布刷新，作为出厂默认值对照；
+    - config.txt 仅在该目录还没有时生成，现场改过的值不会被发布冲掉。
+  -->
+  <Target Name="CopyPublishedConfig" AfterTargets="Publish">
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\..\..\config\config.txt"
+          DestinationFiles="$(PublishDir)config.default.txt"
+          SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\..\..\config\config.txt"
+          DestinationFiles="$(PublishDir)config.txt"
+          Condition="!Exists('$(PublishDir)config.txt')" />
+  </Target>
 
   <ItemGroup>
     <ProjectReference Include="..\GmixLx.Core\GmixLx.Core.csproj" />

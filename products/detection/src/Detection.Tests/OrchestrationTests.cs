@@ -186,6 +186,10 @@ namespace Detection.Tests
                 Check(ref failures, "批次：回读路径数", reload.paths.Length == 64);
                 Check(ref failures, "批次：回读状态", reload.batchState == BatchStateNames.Completed, reload.batchState);
                 Check(ref failures, "批次：回读汇总", reload.summary.completed == 64);
+                Check(ref failures, "批次：平台标识回读", reload.deviceInfo.ofdrPlatform == OfdrPlatformNames.Lga50,
+                    reload.deviceInfo.ofdrPlatform);
+                Check(ref failures, "平台标识：QT2144 字面量", OfdrPlatformNames.Qt2144 == "QT2144",
+                    OfdrPlatformNames.Qt2144);
 
                 string[] groupDirs = Directory.GetDirectories(store.BatchDirectory(batchId), "GR-*");
                 Check(ref failures, "批次：64 个组目录", groupDirs.Length == 64, groupDirs.Length.ToString());
@@ -358,7 +362,13 @@ namespace Detection.Tests
                 batchId = batchId,
                 operatorName = "tester",
                 station = "ST-01",
-                deviceInfo = new BatchDeviceInfo { ofdrSn = "LGA50-0001", ocs1x8Sn = "26081501", ocs8x8Sn = "26081502" },
+                deviceInfo = new BatchDeviceInfo
+                {
+                    ofdrPlatform = OfdrPlatformNames.Lga50,
+                    ofdrSn = "LGA50-0001",
+                    ocs1x8Sn = "26081501",
+                    ocs8x8Sn = "26081502"
+                },
                 calibration = CalibrationStatus.Calibrated,
                 hasBaseline = false,
                 calibrationId = "CAL-TEST",

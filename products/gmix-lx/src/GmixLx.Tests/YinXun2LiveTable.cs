@@ -25,12 +25,11 @@ namespace GmixLx.Tests
 
             YinXun2ReferenceCalibration calibration = YinXun2ReferenceCalibration.Load(calibrationPath);
             CurveMetricsConfig reference = YinXun2PathMeasurer.DefaultReferenceMetrics();
-            reference.NoiseFloorMarginDb = referenceMarginDb;
+            reference.LevelOffsetDb = referenceMarginDb;
 
             Console.WriteLine(string.Format(CultureInfo.InvariantCulture,
-                "LIVE YX2 TABLE  IN {0}~{1}  OUT {2}~{3}  samples={4}  参考系余量={5} dB（原生 {6:F2} dB）  时间平均 n={7}",
-                inFrom, inTo, outFrom, outTo, samples, referenceMarginDb,
-                referenceMarginDb * calibration.DbAlpha, temporalAverageN));
+                "LIVE YX2 TABLE  IN {0}~{1}  OUT {2}~{3}  samples={4}  电平偏移={5} dB  时间平均 n={6}",
+                inFrom, inTo, outFrom, outTo, samples, referenceMarginDb, temporalAverageN));
 
             using (var station = YinXun2Station.Create(sdk, "COM4", "COM3", calibration, reference,
                 1, temporalAverageN, 3.5, 20.0, 30000))

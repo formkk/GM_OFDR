@@ -1,6 +1,7 @@
 using System;
 using System.ComponentModel;
 using System.Globalization;
+using System.Reflection;
 using GmixLx.Orchestration;
 
 namespace GmixLx.App.Wpf.ViewModels
@@ -17,11 +18,29 @@ namespace GmixLx.App.Wpf.ViewModels
             MetricTable.StatusChanged += OnStatusChanged;
 
             SdkStatusText = AppPaths.SdkDirectory != null && AppPaths.CalibrationPath != null
-                ? "映讯 SDK 就绪"
-                : "映讯 SDK 缺失";
+                ? "SDK 就绪"
+                : "SDK 缺失";
         }
 
         public MetricTableViewModel MetricTable { get; private set; }
+
+        /// <summary>窗口右上角显示：软件名 + 程序集版本。</summary>
+        public string VersionText { get; } = BuildVersionText();
+
+        static string BuildVersionText()
+        {
+            Assembly assembly = typeof(MainViewModel).Assembly;
+            string version = assembly
+                .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+            if (string.IsNullOrWhiteSpace(version))
+            {
+                Version v = assembly.GetName().Version;
+                version = v == null ? "1.0.0" : v.ToString(3);
+            }
+            int plus = version.IndexOf('+');
+            if (plus > 0) version = version.Substring(0, plus);
+            return "GM-IX-LX  v" + version;
+        }
 
         /// <summary>SDK 与参考标定的就绪状态，显示在状态栏右侧。</summary>
         public string SdkStatusText { get; private set; }

@@ -60,7 +60,13 @@ namespace GmixLx.App.Wpf.Visualization
 
         public static readonly DependencyProperty PeaksProperty = DependencyProperty.Register(
             "Peaks", typeof(IReadOnlyList<CurvePeak>), typeof(CurvePlotControl),
-            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+            new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender,
+                OnPeaksChanged));
+
+        /// <summary>拖动参考线后重新判定峰时使用的合并间隔（行），与指标表口径一致。</summary>
+        public static readonly DependencyProperty PeakMergeGapRowsProperty = DependencyProperty.Register(
+            "PeakMergeGapRows", typeof(int), typeof(CurvePlotControl),
+            new FrameworkPropertyMetadata(50));
 
         public static readonly DependencyProperty PeakThresholdDbProperty = DependencyProperty.Register(
             "PeakThresholdDb", typeof(double), typeof(CurvePlotControl),
@@ -86,6 +92,21 @@ namespace GmixLx.App.Wpf.Visualization
         /// <summary>是否显示峰标记与峰顶坐标。</summary>
         public static readonly DependencyProperty ShowPeaksProperty = DependencyProperty.Register(
             "ShowPeaks", typeof(bool), typeof(CurvePlotControl),
+            new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsRender));
+
+        /// <summary>是否显示 A/B 段（游标线与 ROI 底纹）。</summary>
+        public static readonly DependencyProperty ShowCursorsProperty = DependencyProperty.Register(
+            "ShowCursors", typeof(bool), typeof(CurvePlotControl),
+            new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsRender));
+
+        /// <summary>是否显示水平参考线及其标签。</summary>
+        public static readonly DependencyProperty ShowReferenceProperty = DependencyProperty.Register(
+            "ShowReference", typeof(bool), typeof(CurvePlotControl),
+            new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsRender));
+
+        /// <summary>是否按当前视窗自动缩放 Y 轴；false 时沿用上一次的范围（连续采集用）。</summary>
+        public static readonly DependencyProperty AutoScaleYProperty = DependencyProperty.Register(
+            "AutoScaleY", typeof(bool), typeof(CurvePlotControl),
             new FrameworkPropertyMetadata(true, FrameworkPropertyMetadataOptions.AffectsRender));
 
         static readonly Typeface _typeface = new Typeface(new FontFamily("Consolas"),
@@ -122,6 +143,9 @@ namespace GmixLx.App.Wpf.Visualization
         Point _hoverPoint;
         double _hoverDistanceM;
         double _hoverLevelDb;
+
+        /// <summary>拖动参考线后按新阈值重新判定的峰；为 null 时使用外部传入的 <see cref="Peaks"/>。</summary>
+        IReadOnlyList<CurvePeak> _referencePeaks;
 
         bool _draggingReference;
         Rect _referenceLabelRect = Rect.Empty;
@@ -228,6 +252,99 @@ namespace GmixLx.App.Wpf.Visualization
             set { SetValue(ShowPeaksProperty, value); }
         }
 
+        /// <summary>是否显示 A/B 段（游标线与 ROI 底纹）。</summary>
+        public bool ShowCursors
+        {
+            get { return (bool)GetValue(ShowCursorsProperty); }
+            set { SetValue(ShowCursorsProperty, value); }
+        }
+
+        /// <summary>是否显示水平参考线及其标签。</summary>
+        public bool ShowReference
+        {
+            get { return (bool)GetValue(ShowReferenceProperty); }
+            set { SetValue(ShowReferenceProperty, value); }
+        }
+
+        /// <summary>是否自动缩放 Y 轴；连续采集时置 false 可让画面只随曲线滚动、不上下跳。</summary>
+        public bool AutoScaleY
+        {
+            get { return (bool)GetValue(AutoScaleYProperty); }
+            set { SetValue(AutoScaleYProperty, value); }
+        }
+
+        /// <summary>用当前视窗的数据范围锁定 Y 轴（同时关闭自动缩放）；无数据时保持原范围。</summary>
+        public void LockLevelRange()
+        {
+            double min;
+            double max;
+            if (TryComputeLevelRange(out min, out max))
+            {
+                _levelMin = min;
+                _levelMax = max;
+            }
+            AutoScaleY = false;
+            InvalidateVisual();
+        }
+
+        bool TryComputeLevelRange(out double min, out double max)
+        {
+            min = 0.0;
+            max = 0.0;
+            double[] values = Values;
+            double scale = XScale;
+            Rect plot = PlotRect;
+            if (values == null || values.Length < 2 || scale <= 0) return false;
+            if (plot.Width <= 10 || plot.Height <= 10) return false;
+
+            double totalStart;
+            double totalEnd;
+            double viewStart;
+            double viewEnd;
+            GetView(out totalStart, out totalEnd, out viewStart, out viewEnd);
+            if (viewEnd <= viewStart) return false;
+
+            int i0 = (int)Math.Floor((viewStart - XOffset) / scale);
+            int i1 = (int)Math.Ceiling((viewEnd - XOffset) / scale);
+            i0 = Math.Max(0, Math.Min(values.Length - 1, i0));
+            i1 = Math.Max(0, Math.Min(values.Length - 1, i1));
+            if (i1 <= i0) return false;
+
+            MinMaxPyramid pyramid = _pyramid ?? new MinMaxPyramid(values);
+            pyramid.GetRange(i0, i1, out min, out max);
+            if (min > max) return false;
+
+            double pad = Math.Max(2.0, (max - min) * 0.08);
+            min -= pad;
+            max += pad;
+            if (max - min < 1) max = min + 1;
+            return true;
+        }
+
+        /// <summary>拖动参考线后重新判定峰时使用的合并间隔（行）。</summary>
+        public int PeakMergeGapRows
+        {
+            get { return (int)GetValue(PeakMergeGapRowsProperty); }
+            set { SetValue(PeakMergeGapRowsProperty, value); }
+        }
+
+        /// <summary>按当前参考线电平从原始曲线重新找峰；峰序号随距离重新排列。</summary>
+        void RecomputePeaksFromReference()
+        {
+            double[] values = Values;
+            double level = ReferenceLevelDb;
+            if (values == null || values.Length == 0 || double.IsNaN(level))
+            {
+                _referencePeaks = null;
+                InvalidateVisual();
+                return;
+            }
+
+            int gap = PeakMergeGapRows > 0 ? PeakMergeGapRows : 50;
+            _referencePeaks = CurveMetrics.FindPeaks(values, level, gap);
+            InvalidateVisual();
+        }
+
         public event Action<double, double> CursorsChanged;
 
         /// <summary>复位缩放：默认回到 [0, ResetWidthM]；未设定宽度时按全量程显示。</summary>
@@ -280,11 +397,26 @@ namespace GmixLx.App.Wpf.Visualization
 
             var peaks = new MenuItem { Header = "显示峰", IsCheckable = true, IsChecked = ShowPeaks };
             ApplyMenuStyle(peaks);
-            peaks.Click += delegate { SetCurrentValue(ShowPeaksProperty, peaks.IsChecked); };
+            // 用 Checked/Unchecked 而不是 Click：Click 触发时 IsChecked 可能尚未翻转，
+            // 直接读 IsChecked 会把旧值写回依赖属性，表现为“点了不生效”。
+            peaks.Checked += delegate { SetCurrentValue(ShowPeaksProperty, true); };
+            peaks.Unchecked += delegate { SetCurrentValue(ShowPeaksProperty, false); };
+
+            var cursors = new MenuItem { Header = "显示 A/B 段", IsCheckable = true, IsChecked = ShowCursors };
+            ApplyMenuStyle(cursors);
+            cursors.Checked += delegate { SetCurrentValue(ShowCursorsProperty, true); };
+            cursors.Unchecked += delegate { SetCurrentValue(ShowCursorsProperty, false); };
+
+            var reference = new MenuItem { Header = "水平参考线", IsCheckable = true, IsChecked = ShowReference };
+            ApplyMenuStyle(reference);
+            reference.Checked += delegate { SetCurrentValue(ShowReferenceProperty, true); };
+            reference.Unchecked += delegate { SetCurrentValue(ShowReferenceProperty, false); };
 
             menu.Items.Add(export);
             menu.Items.Add(reset);
             menu.Items.Add(peaks);
+            menu.Items.Add(cursors);
+            menu.Items.Add(reference);
             return menu;
         }
 
@@ -319,7 +451,14 @@ namespace GmixLx.App.Wpf.Visualization
             var control = (CurvePlotControl)d;
             double[] values = e.NewValue as double[];
             control._pyramid = values == null ? null : new MinMaxPyramid(values);
+            control._referencePeaks = null;
             control.InvalidateVisual();
+        }
+
+        static void OnPeaksChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+        {
+            // 外部给了一组新峰（新帧/新行/复位）时，放弃用户拖动参考线产生的临时峰。
+            ((CurvePlotControl)d)._referencePeaks = null;
         }
 
         protected override void OnRender(DrawingContext dc)
@@ -359,15 +498,24 @@ namespace GmixLx.App.Wpf.Visualization
             MinMaxPyramid pyramid = _pyramid ?? new MinMaxPyramid(values);
             double min;
             double max;
-            pyramid.GetRange(i0, i1, out min, out max);
-            if (min > max) return;
+            if (AutoScaleY || _levelMin >= _levelMax)
+            {
+                pyramid.GetRange(i0, i1, out min, out max);
+                if (min > max) return;
 
-            double pad = Math.Max(2.0, (max - min) * 0.08);
-            min -= pad;
-            max += pad;
-            if (max - min < 1) max = min + 1;
-            _levelMin = min;
-            _levelMax = max;
+                double pad = Math.Max(2.0, (max - min) * 0.08);
+                min -= pad;
+                max += pad;
+                if (max - min < 1) max = min + 1;
+                _levelMin = min;
+                _levelMax = max;
+            }
+            else
+            {
+                // 连续采集：沿用锁定的 Y 范围，画面只随曲线滚动，不随每帧幅度上下跳。
+                min = _levelMin;
+                max = _levelMax;
+            }
 
             var gridPen = _gridPen;
             var axisPen = _axisPen;
@@ -403,7 +551,10 @@ namespace GmixLx.App.Wpf.Visualization
                 roiStart = CursorAM;
                 roiEnd = CursorBM;
             }
-            DrawRoi(dc, plot, viewStart, viewEnd, roiStart, roiEnd);
+            if (ShowCursors)
+            {
+                DrawRoi(dc, plot, viewStart, viewEnd, roiStart, roiEnd);
+            }
 
             int width = (int)Math.Floor(plot.Width);
             double previousY = double.NaN;
@@ -437,10 +588,16 @@ namespace GmixLx.App.Wpf.Visualization
                 DrawPeaks(dc, plot, viewStart, viewEnd, min, max);
             }
             DrawThreshold(dc, plot, min, max);
-            DrawReference(dc, plot, min, max);
+            if (ShowReference)
+            {
+                DrawReference(dc, plot, min, max);
+            }
 
-            DrawCursor(dc, plot, CursorAM, cursorAPen, "A", viewStart, viewEnd);
-            DrawCursor(dc, plot, CursorBM, cursorBPen, "B", viewStart, viewEnd);
+            if (ShowCursors)
+            {
+                DrawCursor(dc, plot, CursorAM, cursorAPen, "A", viewStart, viewEnd);
+                DrawCursor(dc, plot, CursorBM, cursorBPen, "B", viewStart, viewEnd);
+            }
 
             DrawHover(dc, plot, viewStart, viewEnd, min, max);
 
@@ -544,6 +701,7 @@ namespace GmixLx.App.Wpf.Visualization
         /// <summary>参考标签命中区：比标签框左右各放宽 4px、上下各放宽 8px，覆盖拖动箭头。</summary>
         bool HitReferenceLabel(Point point)
         {
+            if (!ShowReference) return false;
             if (_referenceLabelRect.IsEmpty) return false;
             Rect hit = _referenceLabelRect;
             hit.Inflate(4, 8);
@@ -570,7 +728,7 @@ namespace GmixLx.App.Wpf.Visualization
 
         void DrawPeaks(DrawingContext dc, Rect plot, double viewStart, double viewEnd, double min, double max)
         {
-            IReadOnlyList<CurvePeak> peaks = Peaks;
+            IReadOnlyList<CurvePeak> peaks = _referencePeaks ?? Peaks;
             if (peaks == null || peaks.Count == 0) return;
 
             Brush brush = _peakBrush;
@@ -682,11 +840,11 @@ namespace GmixLx.App.Wpf.Visualization
 
             double xa = DistanceToX(CursorAM, viewStart, viewEnd, plot);
             double xb = DistanceToX(CursorBM, viewStart, viewEnd, plot);
-            if (!double.IsNaN(CursorAM) && Math.Abs(position.X - xa) <= CursorHitPx)
+            if (ShowCursors && !double.IsNaN(CursorAM) && Math.Abs(position.X - xa) <= CursorHitPx)
             {
                 _dragCursor = 1;
             }
-            else if (!double.IsNaN(CursorBM) && Math.Abs(position.X - xb) <= CursorHitPx)
+            else if (ShowCursors && !double.IsNaN(CursorBM) && Math.Abs(position.X - xb) <= CursorHitPx)
             {
                 _dragCursor = 2;
             }
@@ -723,6 +881,9 @@ namespace GmixLx.App.Wpf.Visualization
                 {
                     level = Math.Max(_levelMin, Math.Min(_levelMax, level));
                     SetCurrentValue(ReferenceLevelDbProperty, level);
+                    // 参考线即峰值门槛：同步阈值线，并按新门槛重新判定与排序峰。
+                    SetCurrentValue(PeakThresholdDbProperty, level);
+                    RecomputePeaksFromReference();
                 }
                 e.Handled = true;
                 return;
@@ -839,8 +1000,18 @@ namespace GmixLx.App.Wpf.Visualization
             totalEnd = XOffset + Math.Max(0, (values == null ? 0 : values.Length - 1)) * scale;
             double start = ViewStartM;
             double end = ViewEndM;
-            viewStart = start > 0 ? Math.Max(totalStart, start) : totalStart;
-            viewEnd = end > start ? Math.Min(totalEnd, end) : totalEnd;
+            // 0 是合法起点（DUT 0 m），不能像旧实现那样把 0 当成“未设置”而回落到数据起点
+            // （映讯轴起点为 −内部参考段，回落后会把设备内部段画出来）。
+            if (end > start)
+            {
+                viewStart = Math.Max(totalStart, start);
+                viewEnd = Math.Min(totalEnd, end);
+            }
+            else
+            {
+                viewStart = totalStart;
+                viewEnd = totalEnd;
+            }
             if (viewEnd <= viewStart)
             {
                 viewStart = totalStart;

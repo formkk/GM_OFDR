@@ -3,40 +3,20 @@ using System.Collections.Generic;
 
 namespace GmixLx.Core
 {
-    /// <summary>峰值判定阈值模式。</summary>
-    public enum PeakThresholdMode
-    {
-        /// <summary>绝对阈值（demo 原行为，适用于 dBm 曲线）。</summary>
-        Absolute = 0,
-
-        /// <summary>相对噪声底：阈值 = 曲线中位电平 + 余量（LGA50 为 dB_rel 曲线，推荐）。</summary>
-        RelativeToNoiseFloor = 1
-    }
-
     /// <summary>
     /// 64 路指标表的计算参数，默认值全部来自 demo 行为基线
     /// （research/demo-lga50/DataReceiver.cs，只读证据，规则 00）。
     /// </summary>
     public sealed class CurveMetricsConfig
     {
-        /// <summary>阈值模式；LGA50 默认相对噪声底（2026-11-12 实测标定）。</summary>
-        public PeakThresholdMode ThresholdMode = PeakThresholdMode.RelativeToNoiseFloor;
-
         /// <summary>峰值判定阈值（dB）：数值超过此值的连续段视为一个峰。demo 默认 −77.5。</summary>
         public double PeakThresholdDb = -77.5;
 
-        /// <summary>
-        /// 相对噪声底模式下的余量（dB）。2026-11-12 全 64 路标定：余量 25/30/35 dB 时
-        /// 32 条正常路径全部稳定检出 8 峰；15/20 dB 会多出 1~2 个伪峰。
-        /// 取 30 dB，等效阈值 ≈ 中位 −107.7 + 30 = −77.7，与 demo 的绝对 −77.5 dB 几乎相同。
-        /// </summary>
-        public double NoiseFloorMarginDb = 30.0;
+        /// <summary>相邻过阈段的未过阈长度 ≤ 此行数则合并为一个峰；与 demo 一致固定 50 行。</summary>
+        public int PeakMergeGapRows = 50;
 
-        /// <summary>
-        /// 相邻过阈段的未过阈长度 ≤ 此值（米）则合并为一个峰。
-        /// 原 demo 以行计 50 行；在 185 µm 下恰为 9.25 mm，改用米后与曲线步距无关。
-        /// </summary>
-        public double PeakMergeGapM = 0.00925;
+        /// <summary>曲线电平的整体偏移（dB）：把 dB_rel 映射到 dBm 的绝对功率参考。只用于记录，加在曲线入口。</summary>
+        public double LevelOffsetDb = 0.0;
 
         /// <summary>A 点位置（米，契约参考系）。演示默认 2500 行 × 0.0002 m = 0.5 m。</summary>
         public double MarkAM = 0.5;
@@ -44,10 +24,8 @@ namespace GmixLx.Core
         /// <summary>D 点位置（米，契约参考系）。演示默认 32500 行 × 0.0002 m = 6.5 m。</summary>
         public double MarkDM = 6.5;
 
-        /// <summary>
-        /// 局部平均半窗（米）。原 demo 以行计 250 行；在 185 µm 下恰为 46.25 mm。
-        /// </summary>
-        public double AvgHalfWindowM = 0.04625;
+        /// <summary>局部平均半窗（行）；与 demo 一致固定 250 行。</summary>
+        public int AvgHalfWindowRows = 250;
 
         /// <summary>行→米换算系数。demo 默认 0.0002；LGA50 实测点距 185 µm（TBD-04），现场可调。</summary>
         public double MetersPerRow = 0.0002;
@@ -161,12 +139,12 @@ namespace GmixLx.Core
             if (config == null) throw new ArgumentNullException("config");
             if (inChannel < 1 || inChannel > 8) throw new ArgumentOutOfRangeException("inChannel");
             if (outChannel < 1 || outChannel > 8) throw new ArgumentOutOfRangeException("outChannel");
-            if (config.AvgHalfWindowM < 0) throw new InvalidOperationException("AvgHalfWindowM 不能为负");
+            if (config.AvgHalfWindowRows < 0) throw new InvalidOperationException("AvgHalfWindowRows 不能为负");
             if (levelsDb.Length == 0) return PathMetrics.Fail("空曲线", 0);
 
-            int mergeGap = config.RowsOfMeters(config.PeakMergeGapM);
-            int halfWindow = config.RowsOfMeters(config.AvgHalfWindowM);
-            List<CurvePeak> peaks = FindPeaks(levelsDb, ResolveThreshold(levelsDb, config), mergeGap);
+            int mergeGap = config.PeakMergeGapRows;
+            int halfWindow = config.AvgHalfWindowRows;
+            List<CurvePeak> peaks = FindPeaks(levelsDb, config.PeakThresholdDb, mergeGap);
             if (peaks.Count != RequiredPeakCount)
             {
                 return PathMetrics.Fail("峰数 " + peaks.Count + " ≠ " + RequiredPeakCount, peaks.Count);
@@ -219,19 +197,7 @@ namespace GmixLx.Core
             };
         }
 
-        /// <summary>
-        /// 解析实际阈值：绝对模式直接用配置值；相对模式取曲线中位电平 + 余量
-        /// （中位数比均值更能抵抗强反射峰与开路端的抬升）。
-        /// </summary>
-        public static double ResolveThreshold(double[] levelsDb, CurveMetricsConfig config)
-        {
-            if (levelsDb == null) throw new ArgumentNullException("levelsDb");
-            if (config == null) throw new ArgumentNullException("config");
-            if (config.ThresholdMode == PeakThresholdMode.Absolute) return config.PeakThresholdDb;
-            return NoiseFloorMedian(levelsDb) + config.NoiseFloorMarginDb;
-        }
-
-        /// <summary>曲线电平中位数（噪声底估计）。</summary>
+        /// <summary>曲线电平中位数（噪声底估计，仅用于诊断）。</summary>
         public static double NoiseFloorMedian(double[] levelsDb)
         {
             if (levelsDb == null) throw new ArgumentNullException("levelsDb");

@@ -29,8 +29,8 @@ namespace GmixLx.App
         static readonly Color Danger = Color.FromArgb(190, 45, 45);
         static readonly Color Success = Color.FromArgb(22, 130, 93);
 
-        const double PeakMarginDb = 22.0;
-        const int PeakMergeGapRows = 22;
+        const double PeakThresholdDb = -77.5;
+        const int PeakMergeGapRows = 50;
 
         /// <summary>右下角事件表只显示该距离之后的峰（0.05 m 之前为零距/连接器伪峰）。</summary>
         const double MinimumTablePositionM = 0.05;
@@ -39,10 +39,10 @@ namespace GmixLx.App
         const int RoiAverageHalfWindowRows = 250;
 
         /// <summary>相邻峰最小间距（米）：小于该值合并为一个事件，保留较强者。</summary>
-        const double MinPeakSeparationM = 0.010;
+        const double MinPeakSeparationM = 0.005;
 
         /// <summary>旁瓣检查窗口（米）：窗口内存在高出 dropDb 的峰即判旁瓣。</summary>
-        const double SidelobeWindowM = 0.020;
+        const double SidelobeWindowM = 0.010;
 
         /// <summary>旁瓣判定的电平差（dB）。</summary>
         const double SidelobeDropDb = 8.0;
@@ -207,14 +207,14 @@ namespace GmixLx.App
 
             if (string.IsNullOrEmpty(_sdkDirectory))
             {
-                error = "未找到映讯 SDK 目录（references/YinXun_2/customer）";
+                error = "未找到 SDK 目录（references/YinXun_2/customer）";
                 return false;
             }
 
             uint spatial = 1, temporal = 1;
             double start, end;
             if (!TryReadInt(_spatial, 1, 20, "空间平均", out spatial, out error)) return false;
-            if (!TryReadInt(_temporal, 1, 100, "采集次数", out temporal, out error)) return false;
+            if (!TryReadInt(_temporal, 1, 100, "时间平均", out temporal, out error)) return false;
             if (!TryReadMeters(_roiStart, "ROI 起点", out start, out error)) return false;
             if (!TryReadMeters(_roiEnd, "ROI 终点", out end, out error)) return false;
             if (end <= start)
@@ -253,7 +253,7 @@ namespace GmixLx.App
                 _session.SetRoi(request.RoiStartM, request.RoiEndM);
             }
 
-            return _session.Acquire(PeakMarginDb, PeakMergeGapRows);
+            return _session.Acquire(PeakThresholdDb, PeakMergeGapRows);
         }
 
         async Task RunOnceAsync()
@@ -526,7 +526,7 @@ namespace GmixLx.App
             for (int i = 0; i < 3; i++) layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 34));
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 44));
 
-            AddPair(layout, 0, "空间平均", _spatial, "采集次数", _temporal);
+            AddPair(layout, 0, "空间平均", _spatial, "时间平均", _temporal);
             AddPair(layout, 1, "ROI 起点", _roiStart, "ROI 终点", _roiEnd);
             AddPair(layout, 2, "显示上限", _displayMax, null, null);
 

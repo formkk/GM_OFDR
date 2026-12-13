@@ -1,0 +1,25 @@
+# GM-IX-GE 设备全局默认参数
+# 格式：key = value（# 开头为注释）；只作为开机默认值，界面输入优先。
+# 修改后重启程序生效；非法值或缺失键自动回落到内置缺省值。
+# 电平偏移不在此文件：唯一来源是 config/yinxun2_reference_calibration.json 的 level_offset_db。
+
+# 映讯 GM-IX 曲线中第一个峰（约 1.0895 m）是设备内部线段，不是 DUT 反射。
+# 曲线页与峰表显示时扣除该距离，使 DUT 距离从 0 m 起算。单位：米。
+internal_reference_peak_m = 1.08946
+
+# 峰判定阈值（dB），与参考 demo 的「RL门限」同义；有效范围 -300~300。
+peak_threshold_db = -77.5
+
+# 空间平均（m），对应厂商同参数；整数 1~20。
+spatial_average_m = 1
+
+# 时间平均（厂商 temporal_average_n；指标表页显示为「采集系数」）；整数 1~100。
+temporal_average_n = 4
+
+# ROI 起点/终点（m）：扣除内部参考段后的 DUT 坐标，须满足 起点 < 终点。
+# 注意：在界面修改「显示上限」会按新视窗的 10%~90% 重算 ROI，覆盖这两个初值。
+roi_start_m = 3.80
+roi_end_m = 11.30
+
+# 距离域曲线显示上限（m），须大于 0。
+display_max_m = 12.00

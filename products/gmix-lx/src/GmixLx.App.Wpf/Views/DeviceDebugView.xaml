@@ -27,6 +27,12 @@
             <Setter Property="Margin" Value="0,1,0,4" />
         </Style>
 
+        <Style x:Key="ParamGroupHeaderStyle" TargetType="TextBlock" BasedOn="{StaticResource MutedTextStyle}">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,2,0,4" />
+        </Style>
+
         <Style x:Key="PeakHeaderStyle" TargetType="DataGridColumnHeader">
             <Setter Property="Background" Value="{StaticResource HeaderBackgroundBrush}" />
             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
@@ -99,8 +105,6 @@
                 </Grid.RowDefinitions>
 
                 <Grid Grid.Row="0">
-                    <TextBlock x:Name="ParamsTitle" Text="参数" Style="{StaticResource TitleTextStyle}"
-                               FontSize="15" VerticalAlignment="Center" />
                     <ToggleButton x:Name="ParamsToggle" Content="◀" Width="24" Height="22"
                                   HorizontalAlignment="Right" VerticalAlignment="Center"
                                   Style="{StaticResource ToolToggleButtonStyle}" Padding="0"
@@ -109,25 +113,50 @@
 
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,4,0,0">
                     <StackPanel x:Name="ParamsContent">
-                        <TextBlock Text="采集次数" Style="{StaticResource FieldLabelStyle}" />
-                        <TextBox Style="{StaticResource ParamInputStyle}"
-                                 Text="{Binding TemporalAverageText, UpdateSourceTrigger=PropertyChanged}" />
+                        <!-- 系统参数：偏暗底纹 + 描边，示意这些值应与指标表保持一致、不要随手上调 -->
+                        <Border Background="{StaticResource PageBackgroundBrush}"
+                                BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                CornerRadius="3" Padding="6,4,6,6" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Text="系统参数" Style="{StaticResource ParamGroupHeaderStyle}" />
+                                <TextBlock Text="峰阈值 (dB)" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource ParamInputStyle}"
+                                         Text="{Binding Settings.PeakThresholdText, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Text="电平偏移 (dB)" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource ParamInputStyle}"
+                                         Text="{Binding Settings.LevelOffsetText, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                        </Border>
 
-                        <TextBlock Text="起点 (m)" Style="{StaticResource FieldLabelStyle}" />
-                        <TextBox Style="{StaticResource ParamInputStyle}"
-                                 Text="{Binding RoiStartText, UpdateSourceTrigger=PropertyChanged}" />
-                        <TextBlock Text="终点 (m)" Style="{StaticResource FieldLabelStyle}" />
-                        <TextBox Style="{StaticResource ParamInputStyle}"
-                                 Text="{Binding RoiEndText, UpdateSourceTrigger=PropertyChanged}" />
+                        <!-- 显示参数：常规底纹，与系统参数在视觉上分层 -->
+                        <Border CornerRadius="3" Padding="6,2,6,6">
+                            <StackPanel>
+                                <TextBlock Text="显示参数" Style="{StaticResource ParamGroupHeaderStyle}" />
+                                <TextBlock Text="空间平均 m" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource ParamInputStyle}"
+                                         Text="{Binding SpatialAverageText, UpdateSourceTrigger=PropertyChanged}" />
 
-                        <TextBlock Text="显示上限 (m)" Style="{StaticResource FieldLabelStyle}" />
-                        <TextBox Style="{StaticResource ParamInputStyle}"
-                                 Text="{Binding DisplayMaxText, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Text="时间平均" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource ParamInputStyle}"
+                                         Text="{Binding TemporalAverageText, UpdateSourceTrigger=PropertyChanged}" />
+
+                                <TextBlock Text="ROI起点 (m)" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource ParamInputStyle}"
+                                         Text="{Binding RoiStartText, UpdateSourceTrigger=PropertyChanged}" />
+                                <TextBlock Text="ROI终点 (m)" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource ParamInputStyle}"
+                                         Text="{Binding RoiEndText, UpdateSourceTrigger=PropertyChanged}" />
+
+                                <TextBlock Text="显示上限 (m)" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource ParamInputStyle}"
+                                         Text="{Binding DisplayMaxText, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
 
                 <StackPanel x:Name="ParamsButtons" Grid.Row="2" Margin="0,4,0,0">
-                    <Button Height="28" Margin="0,0,0,4" Padding="8,2" FontSize="13"
+                    <Button Height="28" Margin="0,0,0,9" Padding="8,2" FontSize="13"
                             Style="{StaticResource PrimaryButtonStyle}"
                             IsEnabled="{Binding CanRunOnce}"
                             Click="OnSingleClick">
@@ -137,11 +166,11 @@
                             <TextBlock Text="单次采集" Margin="5,0,0,0" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
-                    <Button Height="28" Margin="0,0,0,4" Padding="8,2" FontSize="13"
-                            Style="{StaticResource SecondaryButtonStyle}"
+                    <Button Height="28" Margin="0,0,0,9" Padding="8,2" FontSize="13"
+                            Style="{StaticResource ContinuousButtonStyle}"
                             Click="OnContinuousClick">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="▶▶" FontFamily="Segoe UI Symbol" FontSize="9"
+                            <TextBlock Text="{Binding ContinuousButtonGlyph}" FontFamily="Segoe UI Symbol" FontSize="9"
                                        VerticalAlignment="Center" />
                             <TextBlock Text="{Binding ContinuousButtonText}" Margin="5,0,0,0"
                                        VerticalAlignment="Center" />

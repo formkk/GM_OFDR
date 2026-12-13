@@ -67,7 +67,6 @@ namespace GmixLx.Tests
             }
 
             CurveMetricsConfig reference = YinXun2PathMeasurer.DefaultReferenceMetrics();
-            reference.NoiseFloorMarginDb = YinXun2PathMeasurer.DefaultReferenceMarginDb;
             double runtimeFloorGb = Math.Min(20.0, minFreeGb / 2.0);
             string calibrationSha = Sha256(calibrationPath);
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Threading.Tasks;
 using Detection.Core;
 using Detection.Vendor;
@@ -23,6 +24,300 @@ namespace Detection.Tests
 
         static int Main(string[] args)
         {
+            // 真机冒烟：dotnet run --project ... -- --live-ofdr [host] [port]
+            if (args.Length > 0 && args[0] == "--live-ofdr")
+            {
+                string host = args.Length > 1 ? args[1] : "192.168.2.26";
+                int port = args.Length > 2 ? int.Parse(args[2]) : 4300;
+                double markA = args.Length > 3 ? double.Parse(args[3]) : 0;
+                double markD = args.Length > 4 ? double.Parse(args[4]) : 0;
+                try
+                {
+                    return OfdrLiveSmoke.Run(host, port, markA, markD);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("LIVE FATAL: " + ex);
+                    return 2;
+                }
+            }
+
+            // 真机批量联调：--live-table [host] [inFrom] [inTo] [outFrom] [outTo] [samples]
+            if (args.Length > 0 && args[0] == "--live-table")
+            {
+                string liveHost = args.Length > 1 ? args[1] : "192.168.2.26";
+                int inFrom = args.Length > 2 ? int.Parse(args[2]) : 1;
+                int inTo = args.Length > 3 ? int.Parse(args[3]) : 8;
+                int outFrom = args.Length > 4 ? int.Parse(args[4]) : 1;
+                int outTo = args.Length > 5 ? int.Parse(args[5]) : 8;
+                int samples = args.Length > 6 ? int.Parse(args[6]) : 1;
+                try
+                {
+                    return LiveTable.Run(liveHost, inFrom, inTo, outFrom, outTo, samples);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("LIVE TABLE FATAL: " + ex);
+                    return 2;
+                }
+            }
+
+            // 1×8 单级拓扑（OFDR → 1×8 → 8 跳线 → 模块）：--live-1x8-module [host] [com1x8] [chFrom] [chTo] [frames] [settleMs] [outDir]
+            if (args.Length > 0 && args[0] == "--live-1x8-module")
+            {
+                string modHost = args.Length > 1 && args[1].Length > 0 ? args[1] : "192.168.2.26";
+                string modCom = args.Length > 2 && args[2].Length > 0 ? args[2] : "COM4";
+                int modFrom = args.Length > 3 ? int.Parse(args[3], CultureInfo.InvariantCulture) : 1;
+                int modTo = args.Length > 4 ? int.Parse(args[4], CultureInfo.InvariantCulture) : 8;
+                int modFrames = args.Length > 5 ? int.Parse(args[5], CultureInfo.InvariantCulture) : 3;
+                int modSettle = args.Length > 6 ? int.Parse(args[6], CultureInfo.InvariantCulture) : 1000;
+                string modDir = args.Length > 7 && args[7].Length > 0
+                    ? args[7]
+                    : System.IO.Path.Combine(".tmp", "module-1x8",
+                        DateTime.Now.ToString("yyyyMMdd_HHmmss"));
+                try
+                {
+                    return Live1x8Module.Run(modHost, modCom, modFrom, modTo, modFrames, modSettle, modDir);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("MODULE 1X8 FATAL: " + ex);
+                    return 2;
+                }
+            }
+
+            // 指纹采集：--live-capture [host] [frames] [outDir] [settleMs] [inChannel] [outChannel]
+            if (args.Length > 0 && args[0] == "--live-capture")
+            {
+                string capHost = args.Length > 1 ? args[1] : "192.168.2.26";
+                int capFrames = args.Length > 2 ? int.Parse(args[2]) : 16;
+                string capDir = args.Length > 3 ? args[3] : "CNN/data/ocs8x8";
+                int capSettle = args.Length > 4 ? int.Parse(args[4]) : 200;
+                int capIn = args.Length > 5 ? int.Parse(args[5]) : 0;
+                int capOut = args.Length > 6 ? int.Parse(args[6]) : 0;
+                try
+                {
+                    return LiveCapture.Run(capHost, capFrames, capDir, capSettle, capIn, capOut);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("CAPTURE FATAL: " + ex);
+                    return 2;
+                }
+            }
+
+            // 全量原始帧采集（8 输入 × 8 输出）：--live-capture-all [host] [frames] [outDir] [inChannel]
+            //   inChannel 省略或 0 = 轮询全部 8 个输入；1~8 = 只采该输入（用于单路补采）
+            if (args.Length > 0 && args[0] == "--live-capture-all")
+            {
+                string allHost = args.Length > 1 ? args[1] : "192.168.2.26";
+                int allFrames = args.Length > 2 ? int.Parse(args[2]) : 2;
+                string allDir = args.Length > 3
+                    ? args[3]
+                    : System.IO.Path.Combine("CNN", "data", "rawdata",
+                        "capture_" + DateTime.Now.ToString("yyyyMMdd_HHmmss"));
+                int allIn = args.Length > 4 ? int.Parse(args[4], CultureInfo.InvariantCulture) : 0;
+                try
+                {
+                    var cfg = new JumperFingerprintConfig();
+                    bool poll = allIn < 1 || allIn > 8;
+                    if (!poll) cfg.InputChannel = allIn;
+                    using (var runner = Orchestration.JumperMaintenanceRunner.Create(allHost, "COM4", "COM3"))
+                    {
+                        Orchestration.JumperRawCaptureResult result = runner.CaptureRaw(
+                            cfg, allFrames, allDir, poll,
+                            (port, text) => Console.WriteLine("IN/OUT" + port + " " + text),
+                            System.Threading.CancellationToken.None);
+                        Console.WriteLine(string.Format(CultureInfo.InvariantCulture,
+                            "SAVED {0} frames / {1} routes -> {2}",
+                            result.SavedFrames, result.RouteCount, result.OutDir));
+                        return result.SavedFrames > 0 ? 0 : 1;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("CAPTURE ALL FATAL: " + ex);
+                    return 2;
+                }
+            }
+
+            // 临时标定：--live-calibrate [host]
+            if (args.Length > 0 && args[0] == "--live-calibrate")
+            {
+                string calHost = args.Length > 1 ? args[1] : "192.168.2.26";
+                try { return LiveCalibrate.Run(calHost); }
+                catch (Exception ex) { Console.WriteLine("CALIBRATE FATAL: " + ex); return 2; }
+            }
+
+            // 映讯_2 真机冒烟：--live-yinxun2 [sdkDir] [m] [n] [roiStart] [roiEnd] [timeoutMs]
+            if (args.Length > 0 && args[0] == "--live-yinxun2")
+            {
+                try
+                {
+                    string yx2Sdk = args.Length > 1 && args[1].Length > 0 ? args[1] : null;
+                    uint yx2M = args.Length > 2
+                        ? uint.Parse(args[2], CultureInfo.InvariantCulture)
+                        : YinXun2ProtocolConstants.DefaultSpatialAverageM;
+                    uint yx2N = args.Length > 3
+                        ? uint.Parse(args[3], CultureInfo.InvariantCulture)
+                        : YinXun2ProtocolConstants.DefaultTemporalAverageN;
+                    double yx2RoiStart = args.Length > 4
+                        ? double.Parse(args[4], CultureInfo.InvariantCulture)
+                        : 3.5;
+                    double yx2RoiEnd = args.Length > 5
+                        ? double.Parse(args[5], CultureInfo.InvariantCulture)
+                        : 20.0;
+                    int yx2Timeout = args.Length > 6 ? int.Parse(args[6], CultureInfo.InvariantCulture) : 30000;
+                    return YinXun2LiveSmoke.Run(yx2Sdk, yx2M, yx2N, yx2RoiStart, yx2RoiEnd, yx2Timeout);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("LIVE YX2 FATAL: " + ex.Message);
+                    return 2;
+                }
+            }
+
+            // 映讯_2 真机指标表：--live-yinxun2-table [inFrom] [inTo] [outFrom] [outTo] [samples]
+            if (args.Length > 0 && args[0] == "--live-yinxun2-table")
+            {
+                try
+                {
+                    int yx2InFrom = args.Length > 1 ? int.Parse(args[1], CultureInfo.InvariantCulture) : 1;
+                    int yx2InTo = args.Length > 2 ? int.Parse(args[2], CultureInfo.InvariantCulture) : 1;
+                    int yx2OutFrom = args.Length > 3 ? int.Parse(args[3], CultureInfo.InvariantCulture) : 1;
+                    int yx2OutTo = args.Length > 4 ? int.Parse(args[4], CultureInfo.InvariantCulture) : 2;
+                    int yx2Samples = args.Length > 5 ? int.Parse(args[5], CultureInfo.InvariantCulture) : 1;
+                    double yx2Margin = args.Length > 6
+                        ? double.Parse(args[6], CultureInfo.InvariantCulture)
+                        : 0.0;
+                    uint yx2TemporalN = args.Length > 7
+                        ? uint.Parse(args[7], CultureInfo.InvariantCulture)
+                        : YinXun2ProtocolConstants.DefaultTemporalAverageN;
+                    return YinXun2LiveTable.Run(yx2InFrom, yx2InTo, yx2OutFrom, yx2OutTo, yx2Samples,
+                        yx2Margin, yx2TemporalN);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("LIVE YX2 TABLE FATAL: " + ex.Message);
+                    return 2;
+                }
+            }
+
+            // 离线复算昊衡 64 路：--offline-lga50-table [captureDir]
+            if (args.Length > 0 && args[0] == "--offline-lga50-table")
+            {
+                try
+                {
+                    string captureDir = args.Length > 1 ? args[1] : null;
+                    return OfflineLga50Table.Run(captureDir);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("LGA50 OFFLINE FATAL: " + ex.Message);
+                    return 2;
+                }
+            }
+
+            // 映讯_2 全量原始数据：--live-yinxun2-capture [frames] [outDir]
+            if (args.Length > 0 && args[0] == "--live-yinxun2-capture")
+            {
+                try
+                {
+                    int capFrames = args.Length > 1 ? int.Parse(args[1], CultureInfo.InvariantCulture) : 4;
+                    string capOut = args.Length > 2 ? args[2] : null;
+                    return YinXun2FullCapture.Run(capFrames, capOut);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("YX2 CAPTURE FATAL: " + ex.Message);
+                    return 2;
+                }
+            }
+
+            // 映讯_2 长时间稳定性：--stability-yinxun2 [hours] [framesPerPath] [outDir] [com1x8] [com8x8]
+            //   [m] [n] [roiStartM] [roiEndM] [maxRounds] [minFreeGb]
+            if (args.Length > 0 && args[0] == "--stability-yinxun2")
+            {
+                try
+                {
+                    double runHours = args.Length > 1 ? double.Parse(args[1], CultureInfo.InvariantCulture) : 15.0;
+                    int runFrames = args.Length > 2 ? int.Parse(args[2], CultureInfo.InvariantCulture) : 8;
+                    string runOut = args.Length > 3 && args[3].Length > 0 ? args[3] : null;
+                    string runCom1 = args.Length > 4 && args[4].Length > 0 ? args[4] : "COM4";
+                    string runCom8 = args.Length > 5 && args[5].Length > 0 ? args[5] : "COM3";
+                    uint runM = args.Length > 6
+                        ? uint.Parse(args[6], CultureInfo.InvariantCulture)
+                        : YinXun2ProtocolConstants.DefaultSpatialAverageM;
+                    uint runN = args.Length > 7
+                        ? uint.Parse(args[7], CultureInfo.InvariantCulture)
+                        : YinXun2ProtocolConstants.DefaultTemporalAverageN;
+                    double runRoiStart = args.Length > 8 ? double.Parse(args[8], CultureInfo.InvariantCulture) : -1;
+                    double runRoiEnd = args.Length > 9 ? double.Parse(args[9], CultureInfo.InvariantCulture) : -1;
+                    int runMaxRounds = args.Length > 10 ? int.Parse(args[10], CultureInfo.InvariantCulture) : 0;
+                    double runMinFreeGb = args.Length > 11 ? double.Parse(args[11], CultureInfo.InvariantCulture) : 150;
+                    return YinXun2Stability.Run(runHours, runFrames, runOut, runCom1, runCom8,
+                        runM, runN, runRoiStart, runRoiEnd, runMaxRounds, runMinFreeGb);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("STABILITY FATAL: " + ex.Message);
+                    return 2;
+                }
+            }
+
+            // 两次映讯_2 会话稳定性对比：--compare-yinxun2-sessions [dirA] [dirB] [framesPerPath]
+            if (args.Length > 0 && args[0] == "--compare-yinxun2-sessions")
+            {
+                try
+                {
+                    string sessionA = args.Length > 1 && args[1].Length > 0 ? args[1] : null;
+                    string sessionB = args.Length > 2 && args[2].Length > 0 ? args[2] : null;
+                    int compareFrames = args.Length > 3 ? int.Parse(args[3], CultureInfo.InvariantCulture) : 8;
+                    return YinXun2SessionCompare.Run(sessionA, sessionB, compareFrames);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("COMPARE SESSIONS FATAL: " + ex.Message);
+                    return 2;
+                }
+            }
+
+            // 双机离线对比：--compare-ofdr [yxDir] [lgaDir] [frames]
+            if (args.Length > 0 && args[0] == "--compare-ofdr")
+            {
+                try
+                {
+                    string yxDir = args.Length > 1 ? args[1] : null;
+                    string lgaDir = args.Length > 2 ? args[2] : null;
+                    int cmpFrames = args.Length > 3 ? int.Parse(args[3], CultureInfo.InvariantCulture) : 4;
+                    return OfdrDeviceCompare.Run(yxDir, lgaDir, cmpFrames);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("COMPARE FATAL: " + ex.Message);
+                    return 2;
+                }
+            }
+
+            // 帧间漂移对比：--compare-drift [yxDir] [lgaDir] [in] [out] [frames]
+            if (args.Length > 0 && args[0] == "--compare-drift")
+            {
+                try
+                {
+                    string dYx = args.Length > 1 && args[1].Length > 0 ? args[1] : null;
+                    string dLga = args.Length > 2 && args[2].Length > 0 ? args[2] : null;
+                    int dIn = args.Length > 3 ? int.Parse(args[3], CultureInfo.InvariantCulture) : 1;
+                    int dOut = args.Length > 4 ? int.Parse(args[4], CultureInfo.InvariantCulture) : 1;
+                    int dFrames = args.Length > 5 ? int.Parse(args[5], CultureInfo.InvariantCulture) : 4;
+                    return OfdrDriftCompare.Run(dYx, dLga, dIn, dOut, dFrames);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine("DRIFT FATAL: " + ex.Message);
+                    return 2;
+                }
+            }
+
             int failures = 0;
             try
             {
@@ -36,6 +331,14 @@ namespace Detection.Tests
                 RunCompleteFrame(ref failures);
                 RunSerialization(ref failures);
                 RunFrameLog(ref failures);
+                OfdrClientTests.Run(ref failures);
+                CurveMappingTests.Run(ref failures);
+                DemoParityTests.Run(ref failures);
+                YinXun2CalibrationTests.Run(ref failures);
+                YinXun2ClientTests.Run(ref failures);
+                YinXun2TableTests.Run(ref failures);
+                PufValidationTests.Run(ref failures);
+                JumperFingerprintTests.Run(ref failures);
                 OrchestrationTests.Run(ref failures);
             }
             catch (Exception ex)

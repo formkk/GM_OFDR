@@ -34,6 +34,7 @@ namespace GmixLx.App.Wpf.Views
             Plot.XOffset = axisOffset;
             Plot.PeakThresholdDb = row.PeakThresholdDb;
             Plot.ReferenceLevelDb = row.PeakThresholdDb;
+            Plot.PeakMergeGapRows = row.PeakMergeGapRows > 0 ? row.PeakMergeGapRows : 50;
             if (!double.IsNaN(row.PeakThresholdDb))
             {
                 Plot.Peaks = CurveMetrics.FindPeaks(levels, row.PeakThresholdDb,

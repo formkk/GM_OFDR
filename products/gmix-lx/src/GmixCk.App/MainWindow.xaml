@@ -1,0 +1,150 @@
+<Window x:Class="GmixCk.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:GmixCk.App.Views"
+        Title="GM-IX-CK v0.9"
+        Width="1360" Height="840"
+        MinWidth="1280" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Icon="Assets/guangmai.ico"
+        Background="{DynamicResource PageBackgroundBrush}"
+        FontFamily="{StaticResource UiFontFamily}"
+        FontSize="{StaticResource FontSizeBody}"
+        TextOptions.TextFormattingMode="Display"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+    <Window.Resources>
+        <LinearGradientBrush x:Key="BlueSwatchBrush" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#232830" Offset="0" />
+            <GradientStop Color="#4C8DFF" Offset="1" />
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="PurpleSwatchBrush" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#1B1D2B" Offset="0" />
+            <GradientStop Color="#8B5CF6" Offset="1" />
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="DopamineSwatchBrush" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#F6F8FA" Offset="0" />
+            <GradientStop Color="#2563EB" Offset="0.5" />
+            <GradientStop Color="#B45309" Offset="1" />
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="IndustrialSwatchBrush" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#2E2E2E" Offset="0" />
+            <GradientStop Color="#FF7A00" Offset="1" />
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="CrtSwatchBrush" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#050A06" Offset="0" />
+            <GradientStop Color="#39FF14" Offset="1" />
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="NordSwatchBrush" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#242933" Offset="0" />
+            <GradientStop Color="#88C0D0" Offset="1" />
+        </LinearGradientBrush>
+
+        <Style x:Key="ThemeSwatchStyle" TargetType="RadioButton">
+            <Setter Property="Width" Value="16" />
+            <Setter Property="Height" Value="16" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Grid>
+                            <Border x:Name="Swatch" Background="{TemplateBinding Background}"
+                                    CornerRadius="3" BorderBrush="{DynamicResource BorderBrush}"
+                                    BorderThickness="1" />
+                            <Border x:Name="Ring" CornerRadius="3" BorderBrush="Transparent"
+                                    BorderThickness="2" Margin="-2" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Ring" Property="BorderBrush"
+                                        Value="{DynamicResource TextPrimaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Swatch" Property="Opacity" Value="0.85" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel Background="{DynamicResource PageBackgroundBrush}">
+
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource CardBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0">
+            <Grid Margin="10,3">
+                <TextBlock Text="{Binding DeviceDebug.StatusText}" HorizontalAlignment="Left"
+                           VerticalAlignment="Center">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="FontFamily" Value="{StaticResource UiFontFamily}" />
+                            <Setter Property="FontSize" Value="{StaticResource FontSizeBody}" />
+                            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding DeviceDebug.StatusTone}" Value="Accent">
+                                    <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding DeviceDebug.StatusTone}" Value="Danger">
+                                    <Setter Property="Foreground" Value="{DynamicResource DangerBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding DeviceDebug.StatusTone}" Value="Success">
+                                    <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding SdkStatusText}" Style="{StaticResource MutedTextStyle}" />
+                    <TextBlock x:Name="ClockText" Style="{StaticResource MutedTextStyle}"
+                               Margin="16,0,0,0" />
+                </StackPanel>
+            </Grid>
+        </Border>
+        <Grid Margin="12,0,12,10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="20" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- 色调切换靠右，紧挨在软件版本前 -->
+            <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right"
+                        VerticalAlignment="Center">
+                <TextBlock Text="色调" Style="{StaticResource MutedTextStyle}"
+                           VerticalAlignment="Center" Margin="0,0,6,0" />
+                <RadioButton x:Name="BlueThemeSwatch" GroupName="Theme" Tag="Blue"
+                             Style="{StaticResource ThemeSwatchStyle}"
+                             Background="{DynamicResource BlueSwatchBrush}"
+                             ToolTip="蓝色调" Checked="OnThemeChecked" />
+                <RadioButton x:Name="PurpleThemeSwatch" GroupName="Theme" Tag="TsinghuaPurple"
+                             Style="{StaticResource ThemeSwatchStyle}"
+                             Background="{DynamicResource PurpleSwatchBrush}"
+                             ToolTip="清华紫" IsChecked="True" Checked="OnThemeChecked" />
+                <RadioButton x:Name="DopamineThemeSwatch" GroupName="Theme" Tag="Dopamine"
+                             Style="{StaticResource ThemeSwatchStyle}"
+                             Background="{DynamicResource DopamineSwatchBrush}"
+                             ToolTip="多巴胺" Checked="OnThemeChecked" />
+                <RadioButton x:Name="IndustrialThemeSwatch" GroupName="Theme" Tag="IndustrialOrange"
+                             Style="{StaticResource ThemeSwatchStyle}"
+                             Background="{DynamicResource IndustrialSwatchBrush}"
+                             ToolTip="工业橙" Checked="OnThemeChecked" />
+                <RadioButton x:Name="CrtThemeSwatch" GroupName="Theme" Tag="CrtGreen"
+                             Style="{StaticResource ThemeSwatchStyle}"
+                             Background="{DynamicResource CrtSwatchBrush}"
+                             ToolTip="早期 CRT 终端" Checked="OnThemeChecked" />
+                <RadioButton x:Name="NordThemeSwatch" GroupName="Theme" Tag="Nord"
+                             Style="{StaticResource ThemeSwatchStyle}"
+                             Background="{DynamicResource NordSwatchBrush}"
+                             ToolTip="极夜蓝" Checked="OnThemeChecked" />
+                <TextBlock Text="{Binding VersionText}"
+                           VerticalAlignment="Center" Margin="8,0,6,0"
+                           IsHitTestVisible="False"
+                           Style="{StaticResource MutedTextStyle}" />
+            </StackPanel>
+
+            <views:DeviceDebugView Grid.Row="1" DataContext="{Binding DeviceDebug}" Margin="0,2,0,0" />
+        </Grid>
+    </DockPanel>
+</Window>

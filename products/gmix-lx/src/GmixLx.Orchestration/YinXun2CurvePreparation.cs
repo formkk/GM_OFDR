@@ -37,6 +37,29 @@ namespace GmixLx.Orchestration
             for (int i = 0; i < levelsDb.Length; i++) levelsDb[i] += offsetDb;
         }
 
+        /// <summary>
+        /// 近端死区：DUT 坐标小于 <paramref name="nearEndM"/> 的一段（设备内部/连接器残余）
+        /// 置为后段中位电平，避免接触峰被当成 DUT 事件；<paramref name="originM"/> 为 DUT 0 对应的原生距离。
+        /// 只改传入数组（调用方自有副本）。
+        /// </summary>
+        public static void MaskNearEnd(double[] levelsDb, double[] distanceM,
+            double originM, double nearEndM)
+        {
+            if (levelsDb == null) throw new ArgumentNullException("levelsDb");
+            if (distanceM == null) throw new ArgumentNullException("distanceM");
+            if (levelsDb.Length != distanceM.Length)
+                throw new ArgumentException("电平与距离数组长度不一致");
+            if (nearEndM <= 0) return;
+
+            double limitM = originM + nearEndM;
+            int maskCount = 0;
+            while (maskCount < distanceM.Length && distanceM[maskCount] < limitM) maskCount++;
+            if (maskCount <= 0 || maskCount >= levelsDb.Length) return;
+
+            double median = Median(levelsDb, maskCount);
+            for (int i = 0; i < maskCount; i++) levelsDb[i] = median;
+        }
+
         static double Median(double[] values, int start)
         {
             int length = values.Length - start;

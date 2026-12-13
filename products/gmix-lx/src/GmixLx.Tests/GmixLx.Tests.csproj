@@ -19,4 +19,9 @@
     <ProjectReference Include="..\..\..\gmix\src\Gmix.Core\Gmix.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\..\config\puf_apc_v1.json" Link="puf_apc_v1.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\..\..\tests\fixtures\gmix\puf_validation.json" Link="puf_validation.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

@@ -17,8 +17,13 @@ POINTS = 82153
 FRAME_BYTES = POINTS * 10  # 821530，不含帧尾 '!'
 
 
-def parse_raw_frames(path: str | Path, points: int = POINTS) -> np.ndarray:
-    """解析原始曲线流，返回 (帧数, 点数) 的 float32 数组。"""
+def parse_raw_frames(path: str | Path, points: int | None = None) -> np.ndarray:
+    """解析原始曲线流，返回 (帧数, 点数) 的 float32 数组。
+
+    ``points`` 为 None 时按帧体长度自适应：帧体先按 10 字节对齐裁掉前置的
+    OSI / SETOK 等粘包字节，再以 ``\\n`` 切分。不同配置下 LENGTH 会变
+    （已见 82152 与 82153 两种），因此不要写死。
+    """
     data = Path(path).read_bytes()
     frames: list[np.ndarray] = []
     pos = 0
@@ -27,11 +32,12 @@ def parse_raw_frames(path: str | Path, points: int = POINTS) -> np.ndarray:
         if end < 0:
             break
         body = data[pos:end]
-        # 帧体可能带前置的 OSI/SETOK；只取末尾完整帧长
-        if len(body) >= FRAME_BYTES:
-            body = body[-FRAME_BYTES:]
+        # 帧体可能带前置的 OSI/SETOK；前置字节数 = 长度对 10 取余
+        if len(body) >= 10 and len(body) % 10:
+            body = body[-(len(body) // 10) * 10:]
         values = np.array(body.replace(b"\r", b"").split(b"\n"), dtype=np.float32)
-        if values.size and np.isfinite(values).all() and values.size == points:
+        expected = points if points is not None else values.size
+        if values.size >= 1000 and values.size == expected and np.isfinite(values).all():
             frames.append(values)
         pos = end + 1
     if not frames:
