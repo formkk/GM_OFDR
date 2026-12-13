@@ -1,0 +1,24 @@
+{
+  "name": "gm-ofdr",
+  "version": "1.0.0",
+  "description": "OFDR（光频域反射）测试平台软件仓库。仓库包含一条演进线上的四类产物与一个规划方向，**产品主线是 GM-IX 上位机**；下一代方向是 OCS + OFDR 检测系统（文档骨架见 [docs/detection/](docs/detection/README.md)）：",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/formkk/GM_OFDR.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/formkk/GM_OFDR/issues"
+  },
+  "homepage": "https://github.com/formkk/GM_OFDR#readme"
+}

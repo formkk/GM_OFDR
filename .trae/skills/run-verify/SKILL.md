@@ -1,11 +1,11 @@
 ---
 name: run-verify
-description: 执行本项目的构建与验证（GM-IX 产品主线 + 检测平台 + ofdr_platform 预研平台 + L1 契约检查），判定通过标准并排查失败、夹具缺失与干净克隆复现
+description: 执行本项目的构建与验证（检测平台产品主线 + 历史设备线 GM-IX G1 + ofdr_platform 预研平台 + L1 契约检查），判定通过标准并排查失败、夹具缺失与干净克隆复现
 ---
 
 # 构建与验证
 
-产品主线的质量证据是 **GM-IX 构建 + Gmix.Tests**；检测平台是 **Detection 构建 + Detection.Tests**；预研平台是 **OFDR.Verify**；契约是 **check_contract.ps1**。按改动范围执行，不要用预研结果替代产品线验证。
+产品主线是检测平台，质量证据是 **Detection 构建 + Detection.Tests**；历史设备线 GM-IX G1（已冻结）是 **GM-IX 构建 + Gmix.Tests**；预研平台是 **OFDR.Verify**；契约是 **check_contract.ps1**。按改动范围执行，不要用预研结果替代产品线验证。
 
 ## 使用场景
 
@@ -15,13 +15,13 @@ description: 执行本项目的构建与验证（GM-IX 产品主线 + 检测平�
 
 ## 指令
 
-1. **产品主线 GM-IX**（改动 `products/gmix/src` 时必跑）：
+1. **历史设备线 GM-IX G1**（改动 `products/gmix/src` 时必跑；该线已退役，仅缺陷修复）：
    `dotnet build products/gmix/src/Gmix.sln`
    期望：`0 个警告`、`0 个错误`（`TreatWarningsAsErrors` 已开启）。
    `dotnet run --project products/gmix/src/Gmix.Tests`
    期望：PASS，退出码 0。
    OCS 核验域（`Gmix.OcsVerify`）的契约测试与 mock 串口用例并入 `Gmix.Tests`，随本命令一并验证。
-2. **检测平台**（改动 `products/detection/src` 时必跑）：
+2. **检测平台（产品主线）**（改动 `products/detection/src` 时必跑）：
    `dotnet build products/detection/Detection.sln`
    期望：`0 个警告`、`0 个错误`。
    `dotnet run --project products/detection/src/Detection.Tests`

@@ -1,6 +1,6 @@
 ---
 name: add-scan-source
-description: 按项目规范新增或替换采集适配器（产品线 Gmix.Acquirer/Gmix.Import 或预研 IScanSource），并同步补齐契约测试、夹具与文档回填
+description: 按项目规范新增或替换采集适配器（现行 Detection.Vendor/Orchestration、历史 Gmix.Acquirer/Gmix.Import 或预研 IScanSource），并同步补齐契约测试、夹具与文档回填
 ---
 
 # 新增采集源适配器
@@ -11,12 +11,13 @@ description: 按项目规范新增或替换采集适配器（产品线 Gmix.Acqu
 
 | 目标 | 归口 | 契约依据 |
 |---|---|---|
-| **产品主线**（GM-IX → 新设备） | 在线采集：`products/gmix/src/Gmix.Acquirer/`；离线导入：`products/gmix/src/Gmix.Import/`；厂商调用只经 `Gmix.Vendor` | [`docs/contracts/统一数据契约_v0.7.md`](../../../docs/contracts/统一数据契约_v0.7.md)（L1 帧）+ ICD（L2 记录） |
+| **现行设备线（产品主线）** | 厂商绑定：`products/detection/src/Detection.Vendor/`；编排：`Detection.Orchestration/` | [`docs/contracts/统一数据契约_v0.7.md`](../../../docs/contracts/统一数据契约_v0.7.md)（L1 帧）+ `docs/detection/` |
+| **历史设备线 GM-IX G1**（已退役，仅缺陷修复） | 在线采集：`products/gmix/src/Gmix.Acquirer/`；离线导入：`products/gmix/src/Gmix.Import/`；厂商调用只经 `Gmix.Vendor` | [`docs/contracts/统一数据契约_v0.7.md`](../../../docs/contracts/统一数据契约_v0.7.md)（L1 帧）+ ICD（L2 记录） |
 | **预研平台**（ofdr_platform，冻结） | 实现 `OFDR.Contracts.IScanSource`，代码放 `research/platform/src/OFDR.Infrastructure/<Adapter>/` | `docs/platform/SDD_OFDR_Platform_v0.9.md` §4.3（`StandardScan`） |
 
-**判断规则**：为 products/gmix/LGA50 产品线接入设备走产品主线归口；只有预研验证才动 `ofdr_platform`。两条线的适配器不得互相引用，上层不得感知适配器存在。
+**判断规则**：为现行检测平台接入设备走 `Detection.Vendor` 归口；历史 GM-IX G1 线只做缺陷修复，不再新增适配器；只有预研验证才动 `ofdr_platform`。三条线的适配器不得互相引用，上层不得感知适配器存在。
 
-## 产品主线路径（GM-IX）
+## 历史设备线路径（GM-IX G1，冻结）
 
 1. **先读文档**：`docs/contracts/统一数据契约_v*.md`（帧构造前提 L-01~L-03、轴归口 L-04、错误通道 E-01~E-04）；`docs/gmix/GM-IX_上位机软件设计说明书_SDD_v0.1.md` §3（进程模型）、§6（厂商边界）。
 2. **放置位置**：在线采集落 `Gmix.Acquirer`（独立进程，`_staging` + `.ready` 文件交接）；离线导入落 `Gmix.Import`。厂商类型、`DllImport`、协议字节结构只允许出现在 `Gmix.Vendor/`。

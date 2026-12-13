@@ -17,7 +17,7 @@ jobs:
         with:
           global-json-file: global.json
 
-      - name: Setup .NET 10 (GM-IX-LX)
+      - name: Setup .NET 10 (GM-IX-GE)
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.404'
@@ -29,22 +29,22 @@ jobs:
       - name: Test GM-IX
         run: dotnet run --project products/gmix/src/Gmix.Tests -c Release --no-build
 
-      # 检测平台：OCS + OFDR（阶段 A：Vendor 层）
+      # 检测平台：OCS + OFDR（唯一产品主线，含 Detection.App / Detection.App.Ocs）
       - name: Build detection
         run: dotnet build products/detection/Detection.sln -c Release
 
       - name: Test detection vendor
         run: dotnet run --project products/detection/src/Detection.Tests -c Release --no-build
 
-      # GM-IX-LX：映讯 GM-IX OFDR 专用上位机（检测平台裁剪版）
-      # 必须在其子目录执行，命中 products/gmix-lx/global.json（SDK 10.0.404）
-      - name: Build GM-IX-LX
-        working-directory: products/gmix-lx
-        run: dotnet build GmixLx.sln -c Release
+      # GM-IX-GE：通用 DUT 单页 OFDR 检测上位机（从 GM-IX-LX 改写）
+      # 必须在其子目录执行，命中 products/gmix-ge/global.json（SDK 10.0.404）
+      - name: Build GM-IX-GE
+        working-directory: products/gmix-ge
+        run: dotnet build GmixGe.sln -c Release
 
-      - name: Test GM-IX-LX
-        working-directory: products/gmix-lx
-        run: dotnet run --project src/GmixLx.Tests -c Release --no-build
+      - name: Test GM-IX-GE
+        working-directory: products/gmix-ge
+        run: dotnet run --project src/GmixGe.Tests -c Release --no-build
 
       # 预研平台：ofdr_platform（未接硬件，冻结）
       - name: Build platform

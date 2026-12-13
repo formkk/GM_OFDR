@@ -2,7 +2,8 @@
 
 ## 代码归口
 
-- 产品线设备接入：`products/gmix/src/Gmix.Acquirer/`（在线采集）与 `products/gmix/src/Gmix.Import/`（离线导入）；厂商调用只经 `Gmix.Vendor`。
+- 现行设备接入：`products/detection/src/Detection.Vendor/`（厂商 DLL 绑定）与 `Detection.Orchestration/`（编排）；厂商调用只经 Vendor 层。
+- 历史设备线 GM-IX G1（冻结，2026-11-17）：`products/gmix/src/Gmix.Acquirer/`（在线采集）与 `products/gmix/src/Gmix.Import/`（离线导入）；厂商调用只经 `Gmix.Vendor`，仅接受缺陷修复。
 - 预研平台适配器：实现 `OFDR.Contracts.IScanSource`，代码放 `research/platform/src/OFDR.Infrastructure/<Adapter>/`；仅用于预研验证。
 - 上层不得感知适配器存在；产品线与预研平台的适配器不得互相引用。
 

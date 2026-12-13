@@ -21,6 +21,9 @@ devices/lga50/capture/*.bin
 # OCS 串口实测原始日志（不入库；清单与哈希见 docs/data-assets.md）
 devices/ocs/capture/
 
+# 映讯_2 无 DUT 基线（不入库；清单与哈希见 docs/data-assets.md §7）
+devices/yinxun2/capture/
+
 # Python 缓存
 __pycache__/
 *.pyc
@@ -53,3 +56,18 @@ CNN/pip-*.log
 # 本地发行产物与截图（不入库）
 releases/
 .screenshots/
+
+# 1.6T 模块检测：原始曲线与逐帧数据体积大，不入库（报告与脚本随目录保留）
+measurements/*/raw_ch*.txt
+measurements/*/curve_ch*.csv
+
+# PUF 数据工作区：零拷贝目录联接、派生窗口与训练产物，全部不入库
+dataset/
+
+# === 2026-12-13 琛ュ厖锛氬師濮嬮噰闆嗕笌鍘傚晢鍘熷寘涓嶅叆搴擄紙娓呭崟涓庡搱甯岃 docs/data-assets.md锛?==
+devices/lga50/capture/
+devices/yinxun2/capture/
+devices/ocs/capture/
+measurements/
+references/YinXun_2/
+tests/*.csv
